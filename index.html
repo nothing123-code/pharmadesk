@@ -1,0 +1,2769 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PharmaDesk Pro — Medical Shop Command Center</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Firebase Compat SDKs (Free Spark Tier for Live Phone + PC Sync) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            bgDeep: '#070b12',
+            surface: '#0f1623',
+            surfaceHover: '#151e2f',
+            borderSubtle: '#1e293b',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Sleek dark scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070b12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.2s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-bgDeep text-slate-200 font-sans antialiased min-h-screen selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-bgDeep/90 backdrop-blur-md border-b border-borderSubtle">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <i data-lucide="cross" class="w-5 h-5 stroke-[2.5]"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">PharmaDesk Pro</h1>
+              <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                Counter Live
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">Salt Substitute Finder • FEFO Expiry • Low Stock • Udhar Khata</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Global Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Cloud Sync Status / Connect Button -->
+        <button
+          onclick="openCloudSyncModal()"
+          id="cloudSyncHeaderBtn"
+          title="Configure free Firebase live sync between your Phone and PC"
+          class="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-borderSubtle hover:border-sky-500/40 text-xs font-medium text-slate-200 transition-all"
+        >
+          <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="cloudSyncHeaderLabel">Local Mode</span>
+        </button>
+
+        <!-- Active Shop / Account Badge & Switcher -->
+        <button
+          onclick="openAuthModal('login')"
+          class="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-borderSubtle hover:border-emerald-500/40 text-xs font-medium text-slate-200 transition-all"
+        >
+          <i data-lucide="store" class="w-4 h-4 text-emerald-400"></i>
+          <span id="headerShopName" class="font-semibold text-white max-w-[140px] truncate">Demo Medical Store</span>
+          <span id="headerAccountRole" class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-300">Demo</span>
+        </button>
+
+        <!-- Primary Quick Add Medicine Button -->
+        <button
+          onclick="openMedModal()"
+          class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-bgDeep font-bold text-xs transition-all shadow-lg shadow-emerald-500/15"
+        >
+          <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+          <span>Add Batch</span>
+        </button>
+
+        <!-- Data / Backup / CSV Dropdown -->
+        <div class="relative">
+          <button
+            id="dataMenuBtn"
+            onclick="toggleDataMenu()"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-borderSubtle text-xs font-medium text-slate-200 transition-all"
+          >
+            <i data-lucide="database" class="w-4 h-4 text-sky-400"></i>
+            <span>Data / Backup</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+          </button>
+
+          <div
+            id="dataMenuDropdown"
+            class="hidden absolute right-0 mt-2 w-60 rounded-2xl bg-surface border border-borderSubtle shadow-2xl py-2 z-40 text-xs"
+          >
+            <button onclick="exportFullBackupJSON()" class="w-full px-4 py-2.5 text-left hover:bg-surfaceHover flex items-center gap-2.5 text-emerald-300 font-semibold">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Export Full Backup (.JSON)</span>
+            </button>
+            <button onclick="triggerRestoreJSON()" class="w-full px-4 py-2.5 text-left hover:bg-surfaceHover flex items-center gap-2.5 text-sky-300 font-medium">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>Restore Backup (.JSON)</span>
+            </button>
+            <div class="my-1 border-t border-borderSubtle"></div>
+            <button onclick="exportInventoryCSV()" class="w-full px-4 py-2 text-left hover:bg-surfaceHover flex items-center gap-2.5 text-slate-300">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-slate-400"></i>
+              <span>Export Stock CSV</span>
+            </button>
+            <button onclick="exportUdharCSV()" class="w-full px-4 py-2 text-left hover:bg-surfaceHover flex items-center gap-2.5 text-slate-300">
+              <i data-lucide="file-text" class="w-4 h-4 text-slate-400"></i>
+              <span>Export Udhar Khata CSV</span>
+            </button>
+            <div class="my-1 border-t border-borderSubtle"></div>
+            <button onclick="seedLargeCatalogSample()" class="w-full px-4 py-2 text-left hover:bg-surfaceHover flex items-center gap-2.5 text-amber-300">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+              <span>Load 156 Large-Shop SKUs</span>
+            </button>
+            <button onclick="openResetConfirm()" class="w-full px-4 py-2 text-left hover:bg-surfaceHover flex items-center gap-2.5 text-rose-400">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>Reset Demo Sample Data</span>
+            </button>
+          </div>
+        </div>
+        <input type="file" id="restoreJsonInput" accept=".json" class="hidden" onchange="handleRestoreJSONFile(event)" />
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Storage Capacity & Persistence Status Strip -->
+    <section class="bg-surface border border-borderSubtle rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="p-2 rounded-xl bg-sky-500/10 text-sky-400 shrink-0">
+          <i data-lucide="hard-drive" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <div class="text-xs font-semibold text-white">High-Capacity Offline + Cloud Storage Engine</div>
+          <div id="storageCapacityText" class="text-[11px] text-slate-400">Initializing IndexedDB workspace...</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="w-28 bg-bgDeep h-2 rounded-full overflow-hidden border border-borderSubtle">
+          <div id="storageMeterBar" class="bg-emerald-400 h-full rounded-full transition-all duration-300" style="width: 1%"></div>
+        </div>
+        <span id="storagePercentLabel" class="text-[11px] font-mono text-slate-400">1.0%</span>
+        <button
+          id="persistStorageBtn"
+          onclick="requestPersistentStorage()"
+          class="px-3 py-1.5 rounded-xl bg-bgDeep hover:bg-surfaceHover border border-borderSubtle hover:border-emerald-500/40 text-[11px] font-semibold text-emerald-300 transition-all whitespace-nowrap"
+        >
+          Protect Storage
+        </button>
+      </div>
+    </section>
+
+    <!-- 4 Top KPI Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1: Pending Udhar -->
+      <div onclick="switchTab('udhar')" class="cursor-pointer bg-surface hover:bg-surfaceHover border border-borderSubtle rounded-2xl p-4 transition-all">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pending Udhar</span>
+          <span class="p-2 rounded-xl bg-amber-500/15 text-amber-400">
+            <i data-lucide="wallet" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div id="kpiUdharTotal" class="text-2xl font-extrabold text-amber-400 mt-3">₹0</div>
+        <div id="kpiUdharCount" class="text-xs text-slate-400 mt-1">0 customers</div>
+      </div>
+
+      <!-- KPI 2: Expiry Alerts -->
+      <div onclick="switchTab('expiry')" class="cursor-pointer bg-surface hover:bg-surfaceHover border border-borderSubtle rounded-2xl p-4 transition-all">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Expiry Radar (≤60d)</span>
+          <span class="p-2 rounded-xl bg-rose-500/15 text-rose-400">
+            <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div id="kpiExpiryCount" class="text-2xl font-extrabold text-rose-400 mt-3">0</div>
+        <div id="kpiExpiryValue" class="text-xs text-slate-400 mt-1">₹0 at risk</div>
+      </div>
+
+      <!-- KPI 3: Low Stock Alerts -->
+      <div onclick="switchTab('lowstock')" class="cursor-pointer bg-surface hover:bg-surfaceHover border border-borderSubtle rounded-2xl p-4 transition-all">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Low Stock Items</span>
+          <span class="p-2 rounded-xl bg-orange-500/15 text-orange-400">
+            <i data-lucide="alert-circle" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div id="kpiLowStockCount" class="text-2xl font-extrabold text-orange-400 mt-3">0</div>
+        <div class="text-xs text-slate-400 mt-1">Below reorder threshold</div>
+      </div>
+
+      <!-- KPI 4: Total Inventory MRP Value -->
+      <div onclick="switchTab('salt')" class="cursor-pointer bg-surface hover:bg-surfaceHover border border-borderSubtle rounded-2xl p-4 transition-all">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Shelf Stock (MRP)</span>
+          <span class="p-2 rounded-xl bg-emerald-500/15 text-emerald-400">
+            <i data-lucide="package-check" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div id="kpiTotalValue" class="text-2xl font-extrabold text-emerald-400 mt-3">₹0</div>
+        <div id="kpiTotalSkus" class="text-xs text-slate-400 mt-1">0 batches</div>
+      </div>
+    </section>
+
+    <!-- Primary Feature Tabs -->
+    <nav class="flex flex-wrap items-center gap-2 pt-1">
+      <button
+        id="tab-btn-salt"
+        onclick="switchTab('salt')"
+        class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-bgDeep transition-all"
+      >
+        <i data-lucide="flask-conical" class="w-4 h-4"></i>
+        <span>Composition & Salt Finder</span>
+      </button>
+
+      <button
+        id="tab-btn-expiry"
+        onclick="switchTab('expiry')"
+        class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-surface border border-borderSubtle text-slate-300 hover:bg-surfaceHover transition-all"
+      >
+        <i data-lucide="calendar-clock" class="w-4 h-4 text-rose-400"></i>
+        <span>Expiry Radar (FEFO)</span>
+        <span id="badge-tab-expiry" class="px-2 py-0.5 rounded-full text-[11px] bg-rose-500/20 text-rose-300 font-bold">0</span>
+      </button>
+
+      <button
+        id="tab-btn-lowstock"
+        onclick="switchTab('lowstock')"
+        class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-surface border border-borderSubtle text-slate-300 hover:bg-surfaceHover transition-all"
+      >
+        <i data-lucide="shopping-cart" class="w-4 h-4 text-orange-400"></i>
+        <span>Low Stock & Reorder</span>
+        <span id="badge-tab-lowstock" class="px-2 py-0.5 rounded-full text-[11px] bg-orange-500/20 text-orange-300 font-bold">0</span>
+      </button>
+
+      <button
+        id="tab-btn-udhar"
+        onclick="switchTab('udhar')"
+        class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-surface border border-borderSubtle text-slate-300 hover:bg-surfaceHover transition-all"
+      >
+        <i data-lucide="book-open-check" class="w-4 h-4 text-amber-400"></i>
+        <span>Udhar (Khata) Ledger</span>
+        <span id="badge-tab-udhar" class="px-2 py-0.5 rounded-full text-[11px] bg-amber-500/20 text-amber-300 font-bold">0</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- PANEL 1: COMPOSITION & SUBSTITUTE SEARCH (SALT FINDER)                -->
+    <!-- ===================================================================== -->
+    <section id="panel-salt" class="tab-panel space-y-4 animate-fade">
+      <div class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              id="saltSearchInput"
+              oninput="renderSaltSearch()"
+              placeholder="Search by brand name, generic salt composition (e.g. Paracetamol 650mg), or rack..."
+              class="w-full bg-bgDeep border border-borderSubtle focus:border-emerald-500 rounded-xl pl-10 pr-10 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none"
+            />
+            <button
+              id="clearSaltSearchBtn"
+              onclick="clearSaltSearch()"
+              class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+            >
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <label class="flex items-center gap-2 text-xs text-slate-300 bg-bgDeep border border-borderSubtle px-3.5 py-2.5 rounded-xl cursor-pointer select-none">
+            <input type="checkbox" id="groupBySaltToggle" checked onchange="renderSaltSearch()" class="accent-emerald-500 w-4 h-4 rounded" />
+            <span>Group Identical Compositions (Substitutes)</span>
+          </label>
+        </div>
+
+        <!-- Quick Salt Chips -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-slate-500">Quick Salts:</span>
+          <button onclick="quickSaltFilter('Paracetamol')" class="px-2.5 py-1 rounded-lg bg-bgDeep hover:bg-surfaceHover border border-borderSubtle text-slate-300">Paracetamol</button>
+          <button onclick="quickSaltFilter('Pantoprazole')" class="px-2.5 py-1 rounded-lg bg-bgDeep hover:bg-surfaceHover border border-borderSubtle text-slate-300">Pantoprazole</button>
+          <button onclick="quickSaltFilter('Aceclofenac')" class="px-2.5 py-1 rounded-lg bg-bgDeep hover:bg-surfaceHover border border-borderSubtle text-slate-300">Aceclofenac</button>
+          <button onclick="quickSaltFilter('Amoxicillin')" class="px-2.5 py-1 rounded-lg bg-bgDeep hover:bg-surfaceHover border border-borderSubtle text-slate-300">Amoxicillin</button>
+          <button onclick="quickSaltFilter('Telmisartan')" class="px-2.5 py-1 rounded-lg bg-bgDeep hover:bg-surfaceHover border border-borderSubtle text-slate-300">Telmisartan</button>
+        </div>
+      </div>
+
+      <div id="saltResultsContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANEL 2: EXPIRY DATE & BATCH RADAR (FEFO)                             -->
+    <!-- ===================================================================== -->
+    <section id="panel-expiry" class="tab-panel hidden space-y-4 animate-fade">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setExpiryFilter('all')" data-exp-filter="all" class="exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-bgDeep">All Batches (FEFO)</button>
+          <button onclick="setExpiryFilter('expired')" data-exp-filter="expired" class="exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-surface border border-borderSubtle text-slate-300">Expired</button>
+          <button onclick="setExpiryFilter('30')" data-exp-filter="30" class="exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-surface border border-borderSubtle text-slate-300">≤ 30 Days</button>
+          <button onclick="setExpiryFilter('90')" data-exp-filter="90" class="exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-surface border border-borderSubtle text-slate-300">31 – 90 Days</button>
+          <button onclick="setExpiryFilter('safe')" data-exp-filter="safe" class="exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-surface border border-borderSubtle text-slate-300">Safe (&gt;90d)</button>
+        </div>
+      </div>
+
+      <div class="bg-surface border border-borderSubtle rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[760px] text-xs">
+            <thead>
+              <tr class="border-b border-borderSubtle bg-bgDeep/70 text-slate-400 uppercase tracking-wider">
+                <th class="py-3.5 px-4 font-semibold">Medicine & Salt</th>
+                <th class="py-3.5 px-3 font-semibold">Batch & Rack</th>
+                <th class="py-3.5 px-3 font-semibold">Expiry Date</th>
+                <th class="py-3.5 px-3 font-semibold">Status</th>
+                <th class="py-3.5 px-3 text-center font-semibold">Strips</th>
+                <th class="py-3.5 px-3 text-right font-semibold">PTR Value</th>
+                <th class="py-3.5 px-3 font-semibold">Supplier</th>
+                <th class="py-3.5 px-4 text-right font-semibold">Action</th>
+              </tr>
+            </thead>
+            <tbody id="expiryTableBody" class="divide-y divide-borderSubtle/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANEL 3: LOW STOCK & REORDER MANAGER                                  -->
+    <!-- ===================================================================== -->
+    <section id="panel-lowstock" class="tab-panel hidden space-y-4 animate-fade">
+      <div class="bg-surface border border-borderSubtle rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+          <input type="checkbox" id="showAllStockToggle" onchange="renderLowStock()" class="accent-emerald-500 w-4 h-4 rounded" />
+          <span>Show all medicines (including healthy stock levels)</span>
+        </label>
+
+        <button
+          onclick="copyWhatsAppOrderList()"
+          class="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-bgDeep font-bold text-xs transition-all"
+        >
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span>Copy WhatsApp Distributor Order List</span>
+        </button>
+      </div>
+
+      <div class="bg-surface border border-borderSubtle rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[760px] text-xs">
+            <thead>
+              <tr class="border-b border-borderSubtle bg-bgDeep/70 text-slate-400 uppercase tracking-wider">
+                <th class="py-3.5 px-4 font-semibold">Medicine & Composition</th>
+                <th class="py-3.5 px-3 text-center font-semibold">Current Strips</th>
+                <th class="py-3.5 px-3 text-center font-semibold">Min Level</th>
+                <th class="py-3.5 px-3 text-center font-semibold">Suggested Order</th>
+                <th class="py-3.5 px-3 font-semibold">Preferred Supplier</th>
+                <th class="py-3.5 px-3 text-right font-semibold">Est. PTR Cost</th>
+                <th class="py-3.5 px-4 text-right font-semibold">Quick Restock</th>
+              </tr>
+            </thead>
+            <tbody id="lowStockTableBody" class="divide-y divide-borderSubtle/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANEL 4: CUSTOMER UDHAR (KHATA / CREDIT LEDGER)                       -->
+    <!-- ===================================================================== -->
+    <section id="panel-udhar" class="tab-panel hidden space-y-4 animate-fade">
+      <div class="bg-surface border border-borderSubtle rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-1 flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              id="udharSearchInput"
+              oninput="renderUdharList()"
+              placeholder="Search customer by name, mobile number, or clinic note..."
+              class="w-full bg-bgDeep border border-borderSubtle focus:border-amber-500 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none"
+            />
+          </div>
+
+          <select
+            id="udharFilterSelect"
+            onchange="renderUdharList()"
+            class="bg-bgDeep border border-borderSubtle rounded-xl px-3.5 py-2 text-xs text-slate-200 focus:outline-none"
+          >
+            <option value="all">All Customers</option>
+            <option value="pending">Pending Balance (&gt; ₹0)</option>
+            <option value="settled">Settled (₹0)</option>
+          </select>
+        </div>
+
+        <button
+          onclick="openCustomerModal()"
+          class="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-bgDeep font-bold text-xs transition-all shrink-0"
+        >
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          <span>+ Add Customer</span>
+        </button>
+      </div>
+
+      <div id="udharListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: ADD / EDIT MEDICINE BATCH                                      -->
+  <!-- ======================================================================= -->
+  <div id="medModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-surface border border-borderSubtle rounded-2xl max-w-2xl w-full p-6 shadow-2xl my-8">
+      <div class="flex items-center justify-between pb-4 border-b border-borderSubtle">
+        <h3 id="medModalTitle" class="text-base font-bold text-white">Add Medicine Batch to Stock</h3>
+        <button onclick="closeMedModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="medForm" onsubmit="saveMedicineForm(event)" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <input type="hidden" id="medId" />
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Brand Name *</label>
+          <input type="text" id="medBrand" required placeholder="e.g. Dolo 650 Tablet" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Generic Composition / Salt *</label>
+          <input type="text" id="medSalt" required placeholder="e.g. Paracetamol 650mg" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Manufacturer / Company</label>
+          <input type="text" id="medMfg" placeholder="e.g. Micro Labs" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Rack / Shelf Location *</label>
+          <input type="text" id="medRack" required placeholder="e.g. Rack A-1" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Batch Number *</label>
+          <input type="text" id="medBatch" required placeholder="e.g. DL650-92A" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Expiry Date *</label>
+          <input type="date" id="medExpiry" required class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Available Strips *</label>
+          <input type="number" id="medStrips" required min="0" value="10" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Low-Stock Reorder Level *</label>
+          <input type="number" id="medReorder" required min="1" value="10" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Pack Size</label>
+          <input type="text" id="medPack" value="10 Tabs" placeholder="e.g. 15 Tabs" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Preferred Distributor / Supplier</label>
+          <input type="text" id="medSupplier" placeholder="e.g. Shreeji Pharma" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">MRP per Strip (₹) *</label>
+          <input type="number" id="medMrp" required min="0" step="0.01" placeholder="0.00" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">PTR / Purchase Rate (₹) *</label>
+          <input type="number" id="medPtr" required min="0" step="0.01" placeholder="0.00" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div class="sm:col-span-2 flex justify-end gap-2 pt-3 border-t border-borderSubtle">
+          <button type="button" onclick="closeMedModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-bgDeep font-bold">Save Batch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: ADD NEW UDHAR CUSTOMER                                         -->
+  <!-- ======================================================================= -->
+  <div id="customerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-surface border border-borderSubtle rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-4 border-b border-borderSubtle">
+        <h3 class="text-base font-bold text-white">Open New Customer Khata</h3>
+        <button onclick="closeCustomerModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveNewCustomer(event)" class="mt-4 space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Customer / Doctor / Clinic Name *</label>
+          <input type="text" id="custName" required placeholder="e.g. Rajeshbhai Patel" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">WhatsApp / Mobile Number *</label>
+          <input type="tel" id="custPhone" required placeholder="e.g. 9825012345" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Address / Society / Note</label>
+          <input type="text" id="custNote" placeholder="e.g. Near Bus Stand • Regular BP medicines" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Opening Udhar (₹)</label>
+            <input type="number" id="custInitialAmount" min="0" step="0.01" value="0" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Opening Bill Note</label>
+            <input type="text" id="custInitialBillNote" placeholder="Optional note" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-borderSubtle">
+          <button type="button" onclick="closeCustomerModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-bgDeep font-bold">Create Khata</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 3: RECORD UDHAR CREDIT OR JAMA PAYMENT                            -->
+  <!-- ======================================================================= -->
+  <div id="txModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-surface border border-borderSubtle rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-borderSubtle">
+        <div>
+          <h3 class="text-base font-bold text-white">Record Khata Entry</h3>
+          <p id="txCustomerSubtitle" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button onclick="closeTxModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveTransaction(event)" class="mt-4 space-y-4 text-xs">
+        <input type="hidden" id="txCustomerId" />
+        <input type="hidden" id="txType" value="credit" />
+
+        <div class="grid grid-cols-2 gap-2 bg-bgDeep p-1 rounded-xl border border-borderSubtle">
+          <button type="button" id="btnTypeCredit" onclick="setTxType('credit')" class="py-2 rounded-lg font-bold bg-amber-500 text-bgDeep">+ Give Udhar</button>
+          <button type="button" id="btnTypePayment" onclick="setTxType('payment')" class="py-2 rounded-lg font-medium text-slate-400">- Receive Jama</button>
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Amount (₹) *</label>
+          <input type="number" id="txAmount" required min="1" step="0.01" placeholder="Enter amount" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Medicine / Payment Note *</label>
+          <input type="text" id="txNote" required placeholder="e.g. Dolo 650 + Pan-D or UPI Received" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-borderSubtle">
+          <button type="button" onclick="closeTxModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Cancel</button>
+          <button type="submit" id="txSubmitBtn" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-bgDeep font-bold">Add Udhar Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 4: RESET SAMPLE DATA CONFIRMATION                                 -->
+  <!-- ======================================================================= -->
+  <div id="resetConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-surface border border-borderSubtle rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="text-base font-bold text-white">Restore Default Demo Data?</h3>
+      <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+        This will replace your current shop stock and customer Udhar entries with the default demo dataset. Export a JSON backup first if you want to keep your changes.
+      </p>
+      <div class="flex justify-end gap-2 mt-5 text-xs">
+        <button onclick="closeResetConfirm()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Cancel</button>
+        <button onclick="confirmResetSampleData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold">Yes, Restore Demo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 5: SHOP ACCOUNT LOGIN, SIGNUP & WORKSPACE SWITCHER                -->
+  <!-- ======================================================================= -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-surface border border-borderSubtle rounded-2xl max-w-lg w-full p-6 shadow-2xl my-8">
+      <div class="flex items-center justify-between pb-3 border-b border-borderSubtle">
+        <div>
+          <h3 class="text-base font-bold text-white">Shop Workspace & Staff Access</h3>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Active: <strong id="modalActiveShop" class="text-emerald-400">Demo Medical Store</strong>
+            <span id="modalActiveUser" class="text-slate-400 ml-1"></span>
+          </p>
+        </div>
+        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="grid grid-cols-2 gap-2 bg-bgDeep p-1 rounded-xl border border-borderSubtle mt-4 text-xs">
+        <button type="button" id="authModeLoginBtn" onclick="setAuthMode('login')" class="py-2 rounded-lg font-bold bg-emerald-500 text-bgDeep">Shop Login</button>
+        <button type="button" id="authModeSignupBtn" onclick="setAuthMode('signup')" class="py-2 rounded-lg font-medium text-slate-400">New Shop Signup</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="mt-4 space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Email or Registered Mobile *</label>
+          <input type="text" id="loginIdentifier" required placeholder="demo@pharmadesk.local or 9825000001" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Password *</label>
+          <input type="password" id="loginPassword" required placeholder="Enter password (demo123 for demo)" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" onclick="switchToQuickDemoSession()" class="text-slate-400 hover:text-emerald-300 underline">Use Quick Demo Session</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-bgDeep font-bold">Unlock Workspace</button>
+        </div>
+      </form>
+
+      <!-- Signup Form -->
+      <form id="signupForm" onsubmit="handleSignupSubmit(event)" class="hidden mt-4 space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Medical Shop Name *</label>
+            <input type="text" id="signupShopName" required placeholder="e.g. Shreeji Medical Store" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Your Role *</label>
+            <select id="signupRole" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500">
+              <option>Owner / Pharmacist</option>
+              <option>Counter Staff</option>
+              <option>Store Manager</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Email Address *</label>
+            <input type="email" id="signupEmail" required placeholder="owner@shop.com" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Mobile Number *</label>
+            <input type="tel" id="signupPhone" required placeholder="9825012345" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Create Password *</label>
+            <input type="password" id="signupPassword" required minlength="4" placeholder="Min 4 characters" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Drug License / GSTIN</label>
+            <input type="text" id="signupLicense" placeholder="Optional DL / GST" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500" />
+          </div>
+        </div>
+        <div class="flex justify-end pt-2">
+          <button type="submit" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-bgDeep font-bold">Create Shop Account</button>
+        </div>
+      </form>
+
+      <!-- Saved Local Workspaces -->
+      <div class="mt-5 pt-4 border-t border-borderSubtle">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Saved Shop Workspaces on This Device</div>
+        <div id="savedAccountsList" class="space-y-2 max-h-36 overflow-y-auto"></div>
+      </div>
+
+      <!-- Optional Cloud / Firebase Configuration Note -->
+      <div class="mt-4 pt-3 border-t border-borderSubtle text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
+        <span>Free Phone + PC Live Sync: Connect a free Firebase project (₹0/month).</span>
+        <button type="button" onclick="closeAuthModal(); openCloudSyncModal();" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 font-semibold">
+          Configure Cloud Sync
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 6: FREE FIREBASE CLOUD SYNC SETUP (PHONE + PC LIVE SYNC)          -->
+  <!-- ======================================================================= -->
+  <div id="cloudSyncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-surface border border-borderSubtle rounded-2xl max-w-2xl w-full p-6 shadow-2xl my-8">
+      <div class="flex items-center justify-between pb-4 border-b border-borderSubtle">
+        <div class="flex items-center gap-2.5">
+          <div class="p-2 rounded-xl bg-sky-500/15 text-sky-400">
+            <i data-lucide="cloud" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Free Phone + PC Live Cloud Sync (₹0/Month)</h3>
+            <p class="text-xs text-slate-400">Connect your free Google Firebase project so stock & Udhar sync live across devices</p>
+          </div>
+        </div>
+        <button onclick="closeCloudSyncModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Status & Shop Sync Code -->
+      <div class="mt-4 p-3.5 rounded-xl bg-bgDeep border border-borderSubtle flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div>
+          <span class="text-slate-400">Sync Status:</span>
+          <strong id="cloudModalStatusText" class="text-amber-300 ml-1">Not Connected (Offline IndexedDB)</strong>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-slate-400">Shop Sync ID:</span>
+          <code id="cloudShopSyncIdDisplay" class="px-2 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono">my-medical-shop</code>
+        </div>
+      </div>
+
+      <form onsubmit="saveCloudSyncConfig(event)" class="mt-4 space-y-4 text-xs">
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">
+            Step 1: Choose Your Shared Shop Sync ID (Use the exact same ID on both Phone & PC) *
+          </label>
+          <input
+            type="text"
+            id="cloudShopSyncIdInput"
+            required
+            placeholder="e.g. shreeji-medical-ahmedabad"
+            class="w-full bg-bgDeep border border-borderSubtle focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-white font-mono focus:outline-none"
+          />
+          <p class="text-[11px] text-slate-400 mt-1">
+            Both your shop PC and mobile phone will read and write live stock & Udhar under this exact Shop Sync ID.
+          </p>
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">
+            Step 2: Paste Your Free Firebase Config JSON (from Firebase Console → Project Settings) *
+          </label>
+          <textarea
+            id="firebaseConfigTextarea"
+            rows="7"
+            required
+            placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "your-shop.firebaseapp.com",
+  "projectId": "your-shop",
+  "storageBucket": "your-shop.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}'
+            class="w-full bg-bgDeep border border-borderSubtle focus:border-sky-500 rounded-xl p-3 text-slate-200 font-mono text-[11px] focus:outline-none"
+          ></textarea>
+          <p class="text-[11px] text-slate-400 mt-1">
+            Tip: You can paste either the JSON object or the full <code class="text-slate-300">const firebaseConfig = { ... };</code> snippet directly—the app extracts it automatically.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-borderSubtle">
+          <button
+            type="button"
+            onclick="disconnectCloudSync()"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 text-slate-300 font-medium"
+          >
+            Disconnect Cloud
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeCloudSyncModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-bgDeep font-bold">
+              Connect & Sync Live
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-surface border border-emerald-500/40 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-medium">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+      <span id="toastMsg">Saved</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Helper to generate relative ISO date strings (YYYY-MM-DD) from today
+     * so expiry alerts are always realistic and live regardless of the date opened.
+     */
+    function getRelativeDateISO(daysOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      return d.toISOString().split('T')[0];
+    }
+
+    /**
+     * Default Indian medical shop inventory dataset with overlapping generic salts
+     * so substitute lookup, FEFO expiry alerts, and low-stock reorders work immediately.
+     */
+    function getDefaultMedicines() {
+      return [
+        {
+          id: 'med-1',
+          brand: 'Dolo 650 Tablet',
+          salt: 'Paracetamol 650mg',
+          mfg: 'Micro Labs',
+          rack: 'Rack A-1',
+          batch: 'DL650-92A',
+          expiry: getRelativeDateISO(210),
+          strips: 42,
+          reorder: 15,
+          pack: '15 Tabs',
+          mrp: 33.75,
+          ptr: 24.10,
+          supplier: 'Shreeji Pharma Distributors'
+        },
+        {
+          id: 'med-2',
+          brand: 'Calpol 650mg Tablet',
+          salt: 'Paracetamol 650mg',
+          mfg: 'GSK Pharmaceuticals',
+          rack: 'Rack A-1',
+          batch: 'CP65-41B',
+          expiry: getRelativeDateISO(18),
+          strips: 9,
+          reorder: 12,
+          pack: '15 Tabs',
+          mrp: 33.50,
+          ptr: 23.80,
+          supplier: 'Amdavad Medico Agency'
+        },
+        {
+          id: 'med-3',
+          brand: 'P-650 Tablet',
+          salt: 'Paracetamol 650mg',
+          mfg: 'Apex Laboratories',
+          rack: 'Rack A-2',
+          batch: 'AP65-110',
+          expiry: getRelativeDateISO(340),
+          strips: 28,
+          reorder: 10,
+          pack: '10 Tabs',
+          mrp: 20.50,
+          ptr: 13.50,
+          supplier: 'Shreeji Pharma Distributors'
+        },
+        {
+          id: 'med-4',
+          brand: 'Zerodol-P Tablet',
+          salt: 'Aceclofenac 100mg + Paracetamol 325mg',
+          mfg: 'Ipca Laboratories',
+          rack: 'Rack B-3',
+          batch: 'ZP-781C',
+          expiry: getRelativeDateISO(145),
+          strips: 6,
+          reorder: 12,
+          pack: '10 Tabs',
+          mrp: 68.50,
+          ptr: 48.20,
+          supplier: 'Mahavir Surgical & Pharma'
+        },
+        {
+          id: 'med-5',
+          brand: 'Hifenac-P Tablet',
+          salt: 'Aceclofenac 100mg + Paracetamol 325mg',
+          mfg: 'Intas Pharmaceuticals',
+          rack: 'Rack B-3',
+          batch: 'HF-302M',
+          expiry: getRelativeDateISO(265),
+          strips: 22,
+          reorder: 10,
+          pack: '15 Tabs',
+          mrp: 108.00,
+          ptr: 74.50,
+          supplier: 'Amdavad Medico Agency'
+        },
+        {
+          id: 'med-6',
+          brand: 'Pan-D Capsule PR',
+          salt: 'Pantoprazole 40mg + Domperidone 30mg',
+          mfg: 'Alkem Laboratories',
+          rack: 'Rack C-1',
+          batch: 'PD-884K',
+          expiry: getRelativeDateISO(52),
+          strips: 7,
+          reorder: 15,
+          pack: '15 Caps',
+          mrp: 215.00,
+          ptr: 152.00,
+          supplier: 'Shreeji Pharma Distributors'
+        },
+        {
+          id: 'med-7',
+          brand: 'Pantocid DSR Capsule',
+          salt: 'Pantoprazole 40mg + Domperidone 30mg',
+          mfg: 'Sun Pharma',
+          rack: 'Rack C-1',
+          batch: 'PTD-190',
+          expiry: getRelativeDateISO(290),
+          strips: 31,
+          reorder: 12,
+          pack: '15 Caps',
+          mrp: 228.00,
+          ptr: 161.00,
+          supplier: 'Sun Direct Distributors'
+        },
+        {
+          id: 'med-8',
+          brand: 'Augmentin 625 Duo Tablet',
+          salt: 'Amoxicillin 500mg + Clavulanic Acid 125mg',
+          mfg: 'GSK Pharmaceuticals',
+          rack: 'Rack D-2',
+          batch: 'AUG-552',
+          expiry: getRelativeDateISO(-8),
+          strips: 4,
+          reorder: 10,
+          pack: '10 Tabs',
+          mrp: 223.40,
+          ptr: 164.00,
+          supplier: 'Amdavad Medico Agency'
+        },
+        {
+          id: 'med-9',
+          brand: 'Moxikind-CV 625 Tablet',
+          salt: 'Amoxicillin 500mg + Clavulanic Acid 125mg',
+          mfg: 'Mankind Pharma',
+          rack: 'Rack D-2',
+          batch: 'MKC-904',
+          expiry: getRelativeDateISO(195),
+          strips: 25,
+          reorder: 10,
+          pack: '10 Tabs',
+          mrp: 198.00,
+          ptr: 136.00,
+          supplier: 'Mahavir Surgical & Pharma'
+        },
+        {
+          id: 'med-10',
+          brand: 'Azithral 500 Tablet',
+          salt: 'Azithromycin 500mg',
+          mfg: 'Alembic Pharma',
+          rack: 'Rack D-4',
+          batch: 'AZ5-612',
+          expiry: getRelativeDateISO(24),
+          strips: 5,
+          reorder: 10,
+          pack: '5 Tabs',
+          mrp: 132.50,
+          ptr: 94.00,
+          supplier: 'Shreeji Pharma Distributors'
+        },
+        {
+          id: 'med-11',
+          brand: 'Telma 40 Tablet',
+          salt: 'Telmisartan 40mg',
+          mfg: 'Glenmark Pharma',
+          rack: 'Rack E-1',
+          batch: 'TLM-441',
+          expiry: getRelativeDateISO(310),
+          strips: 19,
+          reorder: 10,
+          pack: '15 Tabs',
+          mrp: 246.00,
+          ptr: 175.00,
+          supplier: 'Sun Direct Distributors'
+        },
+        {
+          id: 'med-12',
+          brand: 'Telmikind 40 Tablet',
+          salt: 'Telmisartan 40mg',
+          mfg: 'Mankind Pharma',
+          rack: 'Rack E-1',
+          batch: 'TMK-209',
+          expiry: getRelativeDateISO(280),
+          strips: 4,
+          reorder: 8,
+          pack: '10 Tabs',
+          mrp: 48.00,
+          ptr: 32.50,
+          supplier: 'Mahavir Surgical & Pharma'
+        }
+      ];
+    }
+
+    /**
+     * Default customer Udhar (Khata) accounts with sample debit/credit entries
+     */
+    function getDefaultCustomers() {
+      return [
+        {
+          id: 'cust-1',
+          name: 'Rajeshbhai Patel',
+          phone: '9825041289',
+          note: 'Near Gayatri Mandir • Monthly BP & Diabetes medicines',
+          transactions: [
+            { id: 'tx-101', date: getRelativeDateISO(-18), type: 'credit', amount: 1450, note: 'Telma 40 (2 strips) + Glycomet GP2' },
+            { id: 'tx-102', date: getRelativeDateISO(-7), type: 'payment', amount: 500, note: 'Cash Jama at counter' },
+            { id: 'tx-103', date: getRelativeDateISO(-2), type: 'credit', amount: 420, note: 'Pan-D + Dolo 650' }
+          ]
+        },
+        {
+          id: 'cust-2',
+          name: 'Dr. Mehul Shah (Clinic)',
+          phone: '9879511204',
+          note: 'Opp. Bus Stand • Clinic dressing & emergency injections',
+          transactions: [
+            { id: 'tx-201', date: getRelativeDateISO(-12), type: 'credit', amount: 3200, note: 'Sterile gauze, Betadine, Syringes & Paracetamol IV' },
+            { id: 'tx-202', date: getRelativeDateISO(-3), type: 'payment', amount: 1500, note: 'UPI Transfer received' }
+          ]
+        },
+        {
+          id: 'cust-3',
+          name: 'Savitaben Joshi',
+          phone: '9426388190',
+          note: 'Shantinagar Society • Senior citizen regular customer',
+          transactions: [
+            { id: 'tx-301', date: getRelativeDateISO(-5), type: 'credit', amount: 685, note: 'Calcium + Vitamin D3 & Pain relief gel' }
+          ]
+        }
+      ];
+    }
+
+    /**
+     * Generates a realistic large-pharmacy sample catalog (156 SKUs) across
+     * common therapeutic salts so testing large-scale search, FEFO expiry, and
+     * low-stock reorder lists feels like a busy multi-rack chemist shop.
+     */
+    function getLargePharmacySampleMedicines() {
+      const base = getDefaultMedicines();
+      const saltTemplates = [
+        { salt: 'Paracetamol 500mg', rackPrefix: 'A', mfg: 'GSK / Apex', mrpBase: 19.5, ptrBase: 13.8, pack: '15 Tabs' },
+        { salt: 'Ibuprofen 400mg + Paracetamol 325mg', rackPrefix: 'B', mfg: 'Abbott / Cipla', mrpBase: 28.0, ptrBase: 19.5, pack: '15 Tabs' },
+        { salt: 'Pantoprazole 40mg', rackPrefix: 'C', mfg: 'Aristo / Sun', mrpBase: 112.0, ptrBase: 78.0, pack: '15 Tabs' },
+        { salt: 'Rabeprazole 20mg + Domperidone 30mg', rackPrefix: 'C', mfg: 'Lupin / Macleods', mrpBase: 168.0, ptrBase: 118.0, pack: '15 Caps' },
+        { salt: 'Cefixime 200mg', rackPrefix: 'D', mfg: 'Alkem / Cipla', mrpBase: 118.5, ptrBase: 82.0, pack: '10 Tabs' },
+        { salt: 'Atorvastatin 10mg', rackPrefix: 'E', mfg: 'Pfizer / Cipla', mrpBase: 145.0, ptrBase: 102.0, pack: '15 Tabs' },
+        { salt: 'Amlodipine 5mg', rackPrefix: 'E', mfg: 'Cipla / Torrent', mrpBase: 36.0, ptrBase: 24.5, pack: '15 Tabs' },
+        { salt: 'Metformin SR 500mg', rackPrefix: 'E', mfg: 'USV / Franco-Indian', mrpBase: 44.0, ptrBase: 30.0, pack: '20 Tabs' },
+        { salt: 'Cetirizine 10mg + Montelukast 10mg', rackPrefix: 'F', mfg: 'Glenmark / Cipla', mrpBase: 195.0, ptrBase: 135.0, pack: '15 Tabs' },
+        { salt: 'Ondansetron 4mg', rackPrefix: 'G', mfg: 'GSK / Emcure', mrpBase: 58.0, ptrBase: 39.0, pack: '10 Tabs' },
+        { salt: 'Cholecalciferol 60000 IU', rackPrefix: 'H', mfg: 'Mankind / Torrent', mrpBase: 135.0, ptrBase: 92.0, pack: '4 Caps' },
+        { salt: 'Methylcobalamin 1500mcg + Pregabalin 75mg', rackPrefix: 'H', mfg: 'Sun / Intas', mrpBase: 215.0, ptrBase: 152.0, pack: '15 Caps' }
+      ];
+
+      const suppliers = ['Shreeji Pharma Distributors', 'Amdavad Medico Agency', 'Mahavir Surgical & Pharma', 'Sun Direct Distributors'];
+      const extraMeds = [];
+
+      saltTemplates.forEach((tpl, tIdx) => {
+        for (let i = 1; i <= 12; i++) {
+          const skuNum = tIdx * 12 + i;
+          const isLow = i % 5 === 0;
+          const isNearExpiry = i % 7 === 0;
+          const dayOffset = isNearExpiry ? (i % 2 === 0 ? 16 : 48) : (90 + ((skuNum * 19) % 360));
+          const strips = isLow ? 3 + (i % 4) : 14 + ((skuNum * 7) % 45);
+          const reorder = 10;
+
+          extraMeds.push({
+            id: `med-bulk-${skuNum}`,
+            brand: `${tpl.salt.split(' ')[0].slice(0, 6).toUpperCase()}-${100 + skuNum} ${tpl.pack.includes('Caps') ? 'Cap' : 'Tab'}`,
+            salt: tpl.salt,
+            mfg: tpl.mfg,
+            rack: `Rack ${tpl.rackPrefix}-${(i % 6) + 1}`,
+            batch: `B${2600 + skuNum}`,
+            expiry: getRelativeDateISO(dayOffset),
+            strips,
+            reorder,
+            pack: tpl.pack,
+            mrp: Number((tpl.mrpBase + (i % 5) * 6.5).toFixed(2)),
+            ptr: Number((tpl.ptrBase + (i % 5) * 4.2).toFixed(2)),
+            supplier: suppliers[skuNum % suppliers.length]
+          });
+        }
+      });
+
+      return [...base, ...extraMeds];
+    }
+
+    const STORAGE_KEY = 'pharmadesk_pro_state_v1';
+    const ACCOUNTS_STORAGE_KEY = 'pharmadesk_pro_accounts_v1';
+    const SESSION_STORAGE_KEY = 'pharmadesk_pro_active_session_v1';
+    const CLOUD_CONFIG_STORAGE_KEY = 'pharmadesk_pro_firebase_cfg_v1';
+    const CLOUD_SHOP_ID_KEY = 'pharmadesk_pro_cloud_shop_id_v1';
+    const IDB_DB_NAME = 'PharmaDeskProHighCapDB';
+    const IDB_STORE_NAME = 'shop_workspaces';
+
+    // Live Firebase Cloud Sync Runtime References
+    let firebaseDb = null;
+    let firebaseUnsubscribe = null;
+    let isApplyingRemoteSnapshot = false;
+
+    /**
+     * Lightweight hash helper for local shop login credentials (not cryptographic auth,
+     * suitable for local/browser workspace lock & account switching).
+     */
+    function simpleHash(str) {
+      let hash = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        hash ^= str.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0).toString(16);
+    }
+
+    function getDefaultAccounts() {
+      return [
+        {
+          id: 'demo-shop-1',
+          shopName: 'Demo Medical Store',
+          role: 'Owner / Pharmacist',
+          email: 'demo@pharmadesk.local',
+          phone: '9825000001',
+          passwordHash: simpleHash('demo123'),
+          license: 'DL-GJ-DEMO-01 • Offline/Demo Session',
+          isDemo: true
+        }
+      ];
+    }
+
+    let appState = {
+      medicines: [],
+      customers: [],
+      activeTab: 'salt',
+      expiryFilter: 'all',
+      expandedCustomerIds: {},
+      accounts: [],
+      activeSession: null,
+      authMode: 'login',
+      storageStats: { usedBytes: 0, quotaBytes: 0, persisted: false },
+      cloudConnected: false,
+      cloudShopId: 'my-medical-shop'
+    };
+
+    /**
+     * Parse either pure JSON or a pasted `const firebaseConfig = { ... };` JS snippet
+     */
+    function parseFirebaseConfigInput(rawText) {
+      let cleaned = (rawText || '').trim();
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) {
+        throw new Error('Could not find { ... } configuration object.');
+      }
+      cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+      // Convert unquoted JS object keys (e.g. apiKey:) into valid JSON keys ("apiKey":)
+      const jsonReady = cleaned
+        .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+        .replace(/'/g, '"')
+        .replace(/,\s*}/g, '}');
+      const parsed = JSON.parse(jsonReady);
+      if (!parsed.apiKey || !parsed.projectId) {
+        throw new Error('Config must include apiKey and projectId.');
+      }
+      return parsed;
+    }
+
+    function updateCloudSyncUI(connected, statusLabel = null) {
+      appState.cloudConnected = connected;
+      const dot = document.getElementById('cloudSyncDot');
+      const headerLabel = document.getElementById('cloudSyncHeaderLabel');
+      const modalStatus = document.getElementById('cloudModalStatusText');
+      const syncIdDisplay = document.getElementById('cloudShopSyncIdDisplay');
+
+      if (syncIdDisplay) syncIdDisplay.textContent = appState.cloudShopId || 'my-medical-shop';
+
+      if (connected) {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]';
+        if (headerLabel) headerLabel.textContent = statusLabel || `Cloud Live (${appState.cloudShopId})`;
+        if (modalStatus) {
+          modalStatus.textContent = `Connected Live to Firestore (${appState.cloudShopId})`;
+          modalStatus.className = 'text-emerald-400 ml-1';
+        }
+      } else {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        if (headerLabel) headerLabel.textContent = statusLabel || 'Local Mode';
+        if (modalStatus) {
+          modalStatus.textContent = statusLabel || 'Not Connected (Offline IndexedDB)';
+          modalStatus.className = 'text-amber-300 ml-1';
+        }
+      }
+    }
+
+    async function initFirebaseCloudSync() {
+      try {
+        const savedCfgRaw = localStorage.getItem(CLOUD_CONFIG_STORAGE_KEY);
+        const savedShopId = localStorage.getItem(CLOUD_SHOP_ID_KEY) || 'my-medical-shop';
+        appState.cloudShopId = savedShopId;
+
+        if (!savedCfgRaw || typeof firebase === 'undefined') {
+          updateCloudSyncUI(false, 'Local Mode');
+          return false;
+        }
+
+        const configObj = JSON.parse(savedCfgRaw);
+        if (!firebase.apps.length) {
+          firebase.initializeApp(configObj);
+        }
+
+        // Sign in anonymously so Firestore rules requiring auth work automatically with zero friction
+        if (firebase.auth && !firebase.auth().currentUser) {
+          await firebase.auth().signInAnonymously();
+        }
+
+        firebaseDb = firebase.firestore();
+        // Enable Firestore offline persistence so counter operations never stall if Wi-Fi drops
+        try {
+          await firebaseDb.enablePersistence({ synchronizeTabs: true });
+        } catch (_) {
+          // Ignore if already enabled in another tab
+        }
+
+        if (firebaseUnsubscribe) {
+          firebaseUnsubscribe();
+          firebaseUnsubscribe = null;
+        }
+
+        const docRef = firebaseDb.collection('pharmadesk_shops').doc(savedShopId);
+
+        // Initial fetch: if cloud doc doesn't exist yet, upload current local shop data
+        const initialSnap = await docRef.get();
+        if (!initialSnap.exists) {
+          await docRef.set({
+            shopName: appState.activeSession?.shopName || savedShopId,
+            medicines: appState.medicines,
+            customers: appState.customers,
+            updatedAt: new Date().toISOString()
+          });
+        } else {
+          const remote = initialSnap.data();
+          if (Array.isArray(remote.medicines)) appState.medicines = remote.medicines;
+          if (Array.isArray(remote.customers)) appState.customers = remote.customers;
+          await writeWorkspaceToIDB(appState.activeSession?.accountId || 'demo-shop-1', {
+            medicines: appState.medicines,
+            customers: appState.customers
+          });
+        }
+
+        // Real-time listener: updates Phone immediately when PC edits, and vice versa
+        firebaseUnsubscribe = docRef.onSnapshot(async (snapshot) => {
+          if (!snapshot.exists) return;
+          const data = snapshot.data();
+          isApplyingRemoteSnapshot = true;
+          try {
+            if (Array.isArray(data.medicines)) appState.medicines = data.medicines;
+            if (Array.isArray(data.customers)) appState.customers = data.customers;
+            await writeWorkspaceToIDB(appState.activeSession?.accountId || 'demo-shop-1', {
+              medicines: appState.medicines,
+              customers: appState.customers
+            });
+            renderActiveTab();
+          } finally {
+            isApplyingRemoteSnapshot = false;
+          }
+        }, (err) => {
+          console.error('Firestore live listener error:', err);
+          updateCloudSyncUI(false, 'Cloud Error (Check Rules)');
+        });
+
+        updateCloudSyncUI(true);
+        return true;
+      } catch (err) {
+        console.error('Firebase init failed:', err);
+        updateCloudSyncUI(false, 'Cloud Config Error');
+        return false;
+      }
+    }
+
+    function openCloudSyncModal() {
+      const modal = document.getElementById('cloudSyncModal');
+      const idInput = document.getElementById('cloudShopSyncIdInput');
+      const cfgArea = document.getElementById('firebaseConfigTextarea');
+
+      idInput.value = localStorage.getItem(CLOUD_SHOP_ID_KEY) || appState.cloudShopId || 'my-medical-shop';
+      const savedCfg = localStorage.getItem(CLOUD_CONFIG_STORAGE_KEY);
+      if (savedCfg) {
+        try {
+          cfgArea.value = JSON.stringify(JSON.parse(savedCfg), null, 2);
+        } catch (_) {
+          cfgArea.value = savedCfg;
+        }
+      }
+      updateCloudSyncUI(appState.cloudConnected);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeCloudSyncModal() {
+      const modal = document.getElementById('cloudSyncModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveCloudSyncConfig(event) {
+      event.preventDefault();
+      const rawSyncId = document.getElementById('cloudShopSyncIdInput').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+      const rawCfgText = document.getElementById('firebaseConfigTextarea').value;
+
+      if (!rawSyncId) {
+        showToast('Please enter a valid Shop Sync ID');
+        return;
+      }
+
+      try {
+        const parsedConfig = parseFirebaseConfigInput(rawCfgText);
+        localStorage.setItem(CLOUD_SHOP_ID_KEY, rawSyncId);
+        localStorage.setItem(CLOUD_CONFIG_STORAGE_KEY, JSON.stringify(parsedConfig));
+        appState.cloudShopId = rawSyncId;
+
+        const ok = await initFirebaseCloudSync();
+        if (ok) {
+          closeCloudSyncModal();
+          renderActiveTab();
+          showToast(`Connected live to cloud shop "${rawSyncId}"!`);
+        } else {
+          showToast('Saved config, but could not connect. Verify Firestore rules & Anonymous Auth.');
+        }
+      } catch (err) {
+        showToast(`Invalid Firebase Config: ${err.message}`);
+      }
+    }
+
+    function disconnectCloudSync() {
+      if (firebaseUnsubscribe) {
+        firebaseUnsubscribe();
+        firebaseUnsubscribe = null;
+      }
+      firebaseDb = null;
+      localStorage.removeItem(CLOUD_CONFIG_STORAGE_KEY);
+      updateCloudSyncUI(false, 'Local Mode');
+      closeCloudSyncModal();
+      showToast('Disconnected cloud sync; switched to local IndexedDB');
+    }
+
+    /**
+     * Open IndexedDB connection for high-capacity multi-thousand SKU storage
+     */
+    function openPharmacyIDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) {
+          reject(new Error('IndexedDB is not supported in this browser.'));
+          return;
+        }
+        const request = indexedDB.open(IDB_DB_NAME, 1);
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE_NAME)) {
+            db.createObjectStore(IDB_STORE_NAME, { keyPath: 'workspaceId' });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function readWorkspaceFromIDB(workspaceId) {
+      const db = await openPharmacyIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE_NAME, 'readonly');
+        const store = tx.objectStore(IDB_STORE_NAME);
+        const req = store.get(workspaceId);
+        req.onsuccess = () => resolve(req.result ? req.result.data : null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function writeWorkspaceToIDB(workspaceId, data) {
+      const db = await openPharmacyIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE_NAME, 'readwrite');
+        const store = tx.objectStore(IDB_STORE_NAME);
+        const req = store.put({
+          workspaceId,
+          updatedAt: new Date().toISOString(),
+          data
+        });
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    /**
+     * Query StorageManager API to display real storage quota & persistence status
+     */
+    async function refreshStorageQuotaUI() {
+      try {
+        if (navigator.storage && navigator.storage.estimate) {
+          const est = await navigator.storage.estimate();
+          appState.storageStats.usedBytes = est.usage || 0;
+          appState.storageStats.quotaBytes = est.quota || 0;
+        }
+        if (navigator.storage && navigator.storage.persisted) {
+          appState.storageStats.persisted = await navigator.storage.persisted();
+        }
+      } catch (err) {
+        console.warn('Storage estimate unavailable:', err);
+      }
+
+      const usedMB = (appState.storageStats.usedBytes / (1024 * 1024)).toFixed(2);
+      const quotaMB = appState.storageStats.quotaBytes
+        ? Math.round(appState.storageStats.quotaBytes / (1024 * 1024))
+        : 0;
+      const pct = appState.storageStats.quotaBytes
+        ? Math.min(100, Math.max(1, ((appState.storageStats.usedBytes / appState.storageStats.quotaBytes) * 100))).toFixed(1)
+        : '1.0';
+
+      const textEl = document.getElementById('storageCapacityText');
+      const barEl = document.getElementById('storageMeterBar');
+      const pctEl = document.getElementById('storagePercentLabel');
+      const persistBtn = document.getElementById('persistStorageBtn');
+
+      if (textEl) {
+        textEl.textContent = quotaMB > 0
+          ? `${usedMB} MB used of ${quotaMB.toLocaleString('en-IN')} MB quota (~50,000+ SKUs ready)`
+          : `${usedMB} MB used locally (High-capacity IndexedDB active)`;
+      }
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (persistBtn) {
+        persistBtn.textContent = appState.storageStats.persisted ? '✓ Storage Protected' : 'Protect Storage';
+      }
+    }
+
+    async function requestPersistentStorage() {
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          const granted = await navigator.storage.persist();
+          appState.storageStats.persisted = granted;
+          await refreshStorageQuotaUI();
+          showToast(granted
+            ? 'Persistent storage granted: Browser will prioritize keeping shop data safe'
+            : 'Best-effort storage active; export JSON backups regularly too');
+        } else {
+          showToast('Persistent storage API not supported; use JSON backup for extra safety');
+        }
+      } catch (err) {
+        showToast('Could not change storage persistence setting');
+      }
+    }
+
+    function loadAccountsAndSession() {
+      try {
+        const rawAcc = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
+        appState.accounts = rawAcc ? JSON.parse(rawAcc) : getDefaultAccounts();
+        if (!Array.isArray(appState.accounts) || appState.accounts.length === 0) {
+          appState.accounts = getDefaultAccounts();
+        }
+        localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(appState.accounts));
+
+        const rawSess = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (rawSess) {
+          appState.activeSession = JSON.parse(rawSess);
+        } else {
+          const demo = appState.accounts[0];
+          appState.activeSession = {
+            accountId: demo.id,
+            shopName: demo.shopName,
+            role: demo.role,
+            email: demo.email,
+            isDemo: true
+          };
+          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(appState.activeSession));
+        }
+      } catch (e) {
+        appState.accounts = getDefaultAccounts();
+        appState.activeSession = {
+          accountId: 'demo-shop-1',
+          shopName: 'Demo Medical Store',
+          role: 'Owner / Pharmacist',
+          email: 'demo@pharmadesk.local',
+          isDemo: true
+        };
+      }
+      updateAccountHeaderUI();
+    }
+
+    function updateAccountHeaderUI() {
+      const shopNameEl = document.getElementById('headerShopName');
+      const roleEl = document.getElementById('headerAccountRole');
+      const modalShopEl = document.getElementById('modalActiveShop');
+      const modalUserEl = document.getElementById('modalActiveUser');
+
+      const session = appState.activeSession || { shopName: 'Demo Medical Store', role: 'Offline', email: '' };
+      if (shopNameEl) shopNameEl.textContent = session.shopName;
+      if (roleEl) roleEl.textContent = session.isDemo ? 'Demo' : session.role;
+      if (modalShopEl) modalShopEl.textContent = session.shopName;
+      if (modalUserEl) modalUserEl.textContent = session.email ? `(${session.email})` : '';
+    }
+
+    /**
+     * Load workspace data from IndexedDB (migrating legacy localStorage if present)
+     */
+    async function loadAppState() {
+      loadAccountsAndSession();
+      const workspaceId = appState.activeSession?.accountId || 'demo-shop-1';
+
+      try {
+        let idbData = await readWorkspaceFromIDB(workspaceId);
+
+        // Migrate legacy localStorage data if present for demo/first load
+        if (!idbData) {
+          const legacyRaw = localStorage.getItem(STORAGE_KEY);
+          if (legacyRaw) {
+            const parsed = JSON.parse(legacyRaw);
+            idbData = {
+              medicines: Array.isArray(parsed.medicines) ? parsed.medicines : getDefaultMedicines(),
+              customers: Array.isArray(parsed.customers) ? parsed.customers : getDefaultCustomers()
+            };
+            await writeWorkspaceToIDB(workspaceId, idbData);
+          }
+        }
+
+        if (idbData) {
+          appState.medicines = Array.isArray(idbData.medicines) ? idbData.medicines : getDefaultMedicines();
+          appState.customers = Array.isArray(idbData.customers) ? idbData.customers : getDefaultCustomers();
+        } else {
+          appState.medicines = getDefaultMedicines();
+          appState.customers = getDefaultCustomers();
+          await saveAppState();
+        }
+      } catch (e) {
+        console.error('Failed to load workspace from IndexedDB:', e);
+        appState.medicines = getDefaultMedicines();
+        appState.customers = getDefaultCustomers();
+      }
+
+      await refreshStorageQuotaUI();
+    }
+
+    async function saveAppState() {
+      const workspaceId = appState.activeSession?.accountId || 'demo-shop-1';
+      const payload = {
+        medicines: appState.medicines,
+        customers: appState.customers
+      };
+
+      try {
+        await writeWorkspaceToIDB(workspaceId, payload);
+        // Push update to Firebase Firestore if Cloud Sync is connected
+        if (firebaseDb && appState.cloudConnected && !isApplyingRemoteSnapshot) {
+          firebaseDb.collection('pharmadesk_shops').doc(appState.cloudShopId).set({
+            shopName: appState.activeSession?.shopName || appState.cloudShopId,
+            medicines: appState.medicines,
+            customers: appState.customers,
+            updatedAt: new Date().toISOString()
+          }, { merge: true }).catch(err => {
+            console.error('Cloud push failed (saved locally in IndexedDB):', err);
+          });
+        }
+        // Keep lightweight mirror for demo shop compatibility when small
+        if (workspaceId === 'demo-shop-1' && appState.medicines.length <= 60) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          } catch (_) {
+            // Ignore quota errors on mirror; IndexedDB is primary
+          }
+        }
+        await refreshStorageQuotaUI();
+      } catch (e) {
+        console.error('Failed to save workspace to IndexedDB:', e);
+      }
+    }
+
+    /**
+     * Authentication & Shop Account Modal Handlers
+     */
+    function openAuthModal(mode = 'login') {
+      setAuthMode(mode);
+      renderSavedAccountsList();
+      const modal = document.getElementById('authModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('authModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setAuthMode(mode) {
+      appState.authMode = mode;
+      const loginBtn = document.getElementById('authModeLoginBtn');
+      const signupBtn = document.getElementById('authModeSignupBtn');
+      const loginForm = document.getElementById('loginForm');
+      const signupForm = document.getElementById('signupForm');
+
+      if (mode === 'login') {
+        loginBtn.className = 'py-2 rounded-lg font-bold bg-emerald-500 text-bgDeep';
+        signupBtn.className = 'py-2 rounded-lg font-medium text-slate-400 hover:text-white';
+        loginForm.classList.remove('hidden');
+        signupForm.classList.add('hidden');
+      } else {
+        signupBtn.className = 'py-2 rounded-lg font-bold bg-sky-500 text-bgDeep';
+        loginBtn.className = 'py-2 rounded-lg font-medium text-slate-400 hover:text-white';
+        signupForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+      }
+    }
+
+    function renderSavedAccountsList() {
+      const listEl = document.getElementById('savedAccountsList');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+
+      appState.accounts.forEach(acc => {
+        const isCurrent = appState.activeSession?.accountId === acc.id;
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between px-3 py-2 rounded-xl border ${
+          isCurrent ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-bgDeep border-borderSubtle'
+        }`;
+        row.innerHTML = `
+          <div class="min-w-0 pr-2">
+            <div class="font-semibold text-white truncate">${acc.shopName} ${isCurrent ? '<span class="text-[10px] text-emerald-400 ml-1">(Active)</span>' : ''}</div>
+            <div class="text-[11px] text-slate-400 truncate">${acc.role} • ${acc.email} • 📞 ${acc.phone}</div>
+          </div>
+          <button
+            type="button"
+            onclick="switchToAccount('${acc.id}')"
+            class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500 hover:text-bgDeep text-slate-200 font-semibold text-[11px] transition-colors shrink-0"
+          >
+            ${isCurrent ? 'Reloaded' : 'Switch'}
+          </button>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    async function switchToAccount(accountId) {
+      const acc = appState.accounts.find(a => a.id === accountId);
+      if (!acc) return;
+      appState.activeSession = {
+        accountId: acc.id,
+        shopName: acc.shopName,
+        role: acc.role,
+        email: acc.email,
+        isDemo: !!acc.isDemo
+      };
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(appState.activeSession));
+      await loadAppState();
+      closeAuthModal();
+      renderActiveTab();
+      showToast(`Switched workspace to ${acc.shopName}`);
+    }
+
+    async function switchToQuickDemoSession() {
+      await switchToAccount('demo-shop-1');
+    }
+
+    async function handleLoginSubmit(event) {
+      event.preventDefault();
+      const identifier = document.getElementById('loginIdentifier').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const hash = simpleHash(password);
+
+      const matched = appState.accounts.find(a =>
+        (a.email.toLowerCase() === identifier || a.phone.toLowerCase() === identifier) &&
+        a.passwordHash === hash
+      );
+
+      if (!matched) {
+        showToast('Invalid email/phone or password. Check credentials or sign up a new shop.');
+        return;
+      }
+
+      await switchToAccount(matched.id);
+    }
+
+    async function handleSignupSubmit(event) {
+      event.preventDefault();
+      const shopName = document.getElementById('signupShopName').value.trim();
+      const role = document.getElementById('signupRole').value;
+      const email = document.getElementById('signupEmail').value.trim();
+      const phone = document.getElementById('signupPhone').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      const license = document.getElementById('signupLicense').value.trim();
+
+      const exists = appState.accounts.some(a =>
+        a.email.toLowerCase() === email.toLowerCase() || a.phone === phone
+      );
+      if (exists) {
+        showToast('An account with this email or mobile number already exists. Please log in.');
+        setAuthMode('login');
+        document.getElementById('loginIdentifier').value = email;
+        return;
+      }
+
+      const newAcc = {
+        id: 'shop-' + Date.now(),
+        shopName,
+        role,
+        email,
+        phone,
+        passwordHash: simpleHash(password),
+        license,
+        isDemo: false
+      };
+
+      appState.accounts.unshift(newAcc);
+      localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(appState.accounts));
+
+      appState.activeSession = {
+        accountId: newAcc.id,
+        shopName: newAcc.shopName,
+        role: newAcc.role,
+        email: newAcc.email,
+        isDemo: false
+      };
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(appState.activeSession));
+
+      // Seed starter inventory & customers for the new shop workspace
+      appState.medicines = getDefaultMedicines();
+      appState.customers = getDefaultCustomers();
+      await saveAppState();
+
+      closeAuthModal();
+      updateAccountHeaderUI();
+      renderActiveTab();
+      showToast(`Welcome, ${shopName}! Shop workspace created.`);
+    }
+
+    /**
+     * Full JSON Backup & Restore + Large Catalog Seeder
+     */
+    function exportFullBackupJSON() {
+      toggleDataMenu();
+      const backupObj = {
+        app: 'PharmaDesk Pro',
+        version: '2.0',
+        exportedAt: new Date().toISOString(),
+        session: appState.activeSession,
+        medicines: appState.medicines,
+        customers: appState.customers
+      };
+      const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pharmadesk_full_backup_${getRelativeDateISO(0)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Full JSON backup downloaded');
+    }
+
+    function triggerRestoreJSON() {
+      toggleDataMenu();
+      const input = document.getElementById('restoreJsonInput');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    function handleRestoreJSONFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.medicines) || !Array.isArray(parsed.customers)) {
+            showToast('Invalid backup file format: missing medicines or customers');
+            return;
+          }
+          appState.medicines = parsed.medicines;
+          appState.customers = parsed.customers;
+          await saveAppState();
+          renderActiveTab();
+          showToast(`Restored ${appState.medicines.length} batches & ${appState.customers.length} Udhar accounts`);
+        } catch (err) {
+          showToast('Could not read JSON backup file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function seedLargeCatalogSample() {
+      toggleDataMenu();
+      appState.medicines = getLargePharmacySampleMedicines();
+      await saveAppState();
+      renderActiveTab();
+      showToast(`Loaded ${appState.medicines.length} medicine batches for large-pharmacy testing`);
+    }
+
+    /**
+     * Toast Feedback Helper
+     */
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = message;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 2600);
+    }
+
+    /**
+     * Utility: Format INR currency cleanly
+     */
+    function formatINR(num) {
+      return '₹' + Number(num || 0).toLocaleString('en-IN', {
+        minimumFractionDigits: num % 1 === 0 ? 0 : 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    /**
+     * Utility: Calculate days until expiry from today
+     */
+    function getDaysUntilExpiry(expiryStr) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const exp = new Date(expiryStr + 'T00:00:00');
+      const diffMs = exp - today;
+      return Math.round(diffMs / (1000 * 60 * 60 * 24));
+    }
+
+    /**
+     * Utility: Calculate customer's current pending Udhar balance
+     */
+    function getCustomerBalance(customer) {
+      return customer.transactions.reduce((acc, tx) => {
+        return tx.type === 'credit' ? acc + Number(tx.amount) : acc - Number(tx.amount);
+      }, 0);
+    }
+
+    /**
+     * Switch between the 4 primary tabs
+     */
+    function switchTab(tabKey) {
+      appState.activeTab = tabKey;
+
+      // Update Tab Buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = 'tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-surface border border-borderSubtle text-slate-300 hover:bg-surfaceHover transition-all';
+      });
+      const activeBtn = document.getElementById(`tab-btn-${tabKey}`);
+      if (activeBtn) {
+        activeBtn.className = 'tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-bgDeep shadow-lg shadow-emerald-500/15 transition-all';
+      }
+
+      // Show active panel
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+      const activePanel = document.getElementById(`panel-${tabKey}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      renderActiveTab();
+    }
+
+    function renderActiveTab() {
+      updateKPIsAndBadges();
+      if (appState.activeTab === 'salt') renderSaltSearch();
+      if (appState.activeTab === 'expiry') renderExpiryRadar();
+      if (appState.activeTab === 'lowstock') renderLowStock();
+      if (appState.activeTab === 'udhar') renderUdharList();
+      lucide.createIcons();
+    }
+
+    /**
+     * Update Top KPI Cards and Tab Notification Counters
+     */
+    function updateKPIsAndBadges() {
+      const setElText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+
+      // 1. Udhar KPIs
+      let totalUdhar = 0;
+      let pendingCustomersCount = 0;
+      appState.customers.forEach(c => {
+        const bal = getCustomerBalance(c);
+        if (bal > 0) {
+          totalUdhar += bal;
+          pendingCustomersCount++;
+        }
+      });
+      setElText('kpiUdharTotal', formatINR(totalUdhar));
+      setElText('kpiUdharCount', `${pendingCustomersCount} customer${pendingCustomersCount === 1 ? '' : 's'}`);
+      setElText('badge-tab-udhar', pendingCustomersCount);
+
+      // 2. Expiry KPIs (<= 60 days or expired)
+      let criticalExpiryCount = 0;
+      let expiryRiskValue = 0;
+      appState.medicines.forEach(m => {
+        const days = getDaysUntilExpiry(m.expiry);
+        if (days <= 60 && m.strips > 0) {
+          criticalExpiryCount++;
+          expiryRiskValue += m.strips * m.ptr;
+        }
+      });
+      setElText('kpiExpiryCount', criticalExpiryCount);
+      setElText('kpiExpiryValue', `${formatINR(expiryRiskValue)} at risk`);
+      setElText('badge-tab-expiry', criticalExpiryCount);
+
+      // 3. Low Stock KPIs
+      const lowStockItems = appState.medicines.filter(m => m.strips <= m.reorder);
+      setElText('kpiLowStockCount', lowStockItems.length);
+      setElText('badge-tab-lowstock', lowStockItems.length);
+
+      // 4. Total Stock Valuation (MRP)
+      let totalMrpValuation = 0;
+      appState.medicines.forEach(m => {
+        totalMrpValuation += m.strips * m.mrp;
+      });
+      setElText('kpiTotalValue', formatINR(totalMrpValuation));
+      setElText('kpiTotalSkus', `${appState.medicines.length} batches`);
+    }
+
+    /**
+     * =========================================================================
+     * TAB 1: COMPOSITION & SUBSTITUTE SEARCH (SALT FINDER)
+     * =========================================================================
+     */
+    function quickSaltFilter(term) {
+      const input = document.getElementById('saltSearchInput');
+      input.value = term;
+      renderSaltSearch();
+    }
+
+    function clearSaltSearch() {
+      const input = document.getElementById('saltSearchInput');
+      input.value = '';
+      renderSaltSearch();
+    }
+
+    function adjustMedicineStrips(medId, delta) {
+      const med = appState.medicines.find(m => m.id === medId);
+      if (!med) return;
+      const nextVal = Math.max(0, med.strips + delta);
+      if (nextVal === med.strips) return;
+      med.strips = nextVal;
+      saveAppState();
+      renderActiveTab();
+      showToast(`${med.brand}: ${med.strips} strips remaining`);
+    }
+
+    function renderSaltSearch() {
+      const query = (document.getElementById('saltSearchInput').value || '').trim().toLowerCase();
+      const groupBySalt = document.getElementById('groupBySaltToggle').checked;
+      const clearBtn = document.getElementById('clearSaltSearchBtn');
+      clearBtn.classList.toggle('hidden', query.length === 0);
+
+      const container = document.getElementById('saltResultsContainer');
+      container.innerHTML = '';
+
+      const matches = appState.medicines.filter(m => {
+        if (!query) return true;
+        return (
+          m.brand.toLowerCase().includes(query) ||
+          m.salt.toLowerCase().includes(query) ||
+          m.rack.toLowerCase().includes(query) ||
+          (m.mfg && m.mfg.toLowerCase().includes(query))
+        );
+      });
+
+      if (matches.length === 0) {
+        container.innerHTML = `
+          <div class="bg-surface border border-borderSubtle rounded-2xl p-10 text-center">
+            <i data-lucide="search-x" class="w-10 h-10 text-slate-500 mx-auto mb-3"></i>
+            <h3 class="text-sm font-semibold text-white">No matching medicines or salts found</h3>
+            <p class="text-xs text-slate-400 mt-1">Try searching by generic salt (e.g., Paracetamol) or add a new medicine batch.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      if (groupBySalt) {
+        // Group medicines by normalized salt string
+        const groups = {};
+        matches.forEach(med => {
+          const key = med.salt.trim();
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(med);
+        });
+
+        Object.entries(groups).forEach(([saltName, items]) => {
+          const groupCard = document.createElement('div');
+          groupCard.className = 'bg-surface border border-borderSubtle rounded-2xl overflow-hidden';
+
+          const substituteBadge = items.length > 1
+            ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${items.length} Substitutes Available</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-400">1 Brand in Stock</span>`;
+
+          groupCard.innerHTML = `
+            <div class="px-5 py-3.5 bg-bgDeep/70 border-b border-borderSubtle flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-400">
+                  <i data-lucide="flask-conical" class="w-4 h-4"></i>
+                </span>
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Generic Composition / Salt</span>
+                  <h3 class="text-sm font-bold text-emerald-300">${saltName}</h3>
+                </div>
+              </div>
+              ${substituteBadge}
+            </div>
+            <div class="divide-y divide-borderSubtle/70">
+              ${items.map(item => buildMedicineRowHTML(item)).join('')}
+            </div>
+          `;
+          container.appendChild(groupCard);
+        });
+      } else {
+        const flatCard = document.createElement('div');
+        flatCard.className = 'bg-surface border border-borderSubtle rounded-2xl divide-y divide-borderSubtle/70 overflow-hidden';
+        flatCard.innerHTML = matches.map(item => buildMedicineRowHTML(item)).join('');
+        container.appendChild(flatCard);
+      }
+
+      lucide.createIcons();
+    }
+
+    function buildMedicineRowHTML(item) {
+      const days = getDaysUntilExpiry(item.expiry);
+      const isLow = item.strips <= item.reorder;
+      const marginPct = item.mrp > 0 ? Math.round(((item.mrp - item.ptr) / item.mrp) * 100) : 0;
+
+      let expiryBadge = '';
+      if (days < 0) {
+        expiryBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40">EXPIRED (${item.expiry})</span>`;
+      } else if (days <= 30) {
+        expiryBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">Exp in ${days}d (${item.expiry})</span>`;
+      } else if (days <= 90) {
+        expiryBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">Exp in ${days}d (${item.expiry})</span>`;
+      } else {
+        expiryBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] bg-slate-800/80 text-slate-300">Exp: ${item.expiry}</span>`;
+      }
+
+      const stockBadge = item.strips === 0
+        ? `<span class="text-rose-400 font-bold">OUT OF STOCK</span>`
+        : isLow
+          ? `<span class="text-orange-400 font-bold">${item.strips} strips (Low)</span>`
+          : `<span class="text-emerald-400 font-bold">${item.strips} strips</span>`;
+
+      return `
+        <div class="p-4 sm:px-5 hover:bg-surfaceHover/60 transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-bold text-white">${item.brand}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 font-semibold">${item.rack}</span>
+              <span class="text-[11px] text-slate-400">• ${item.mfg || 'Generic'} (${item.pack})</span>
+            </div>
+            <div class="text-xs text-slate-300">
+              <span class="text-slate-500">Composition:</span> <span class="text-emerald-300/90 font-medium">${item.salt}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+              <span class="text-[11px] text-slate-400 font-mono bg-bgDeep px-2 py-0.5 rounded border border-borderSubtle">Batch: ${item.batch}</span>
+              ${expiryBadge}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between lg:justify-end gap-4 sm:gap-6 border-t lg:border-t-0 border-borderSubtle/60 pt-3 lg:pt-0">
+            <!-- Pricing & Margin -->
+            <div class="text-left lg:text-right">
+              <div class="text-sm font-bold text-white">MRP ${formatINR(item.mrp)}</div>
+              <div class="text-[11px] text-slate-400">PTR ${formatINR(item.ptr)} • <span class="text-emerald-400 font-semibold">${marginPct}% Margin</span></div>
+            </div>
+
+            <!-- Counter Quick Dispense / Stock Adjuster -->
+            <div class="flex items-center gap-2 bg-bgDeep border border-borderSubtle rounded-xl p-1.5">
+              <button
+                onclick="adjustMedicineStrips('${item.id}', -1)"
+                title="Dispense 1 Strip (-1)"
+                class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 flex items-center justify-center text-slate-200 transition-colors"
+              >
+                <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+              </button>
+              <div class="px-2 text-center min-w-[85px] text-xs">
+                ${stockBadge}
+              </div>
+              <button
+                onclick="adjustMedicineStrips('${item.id}', 1)"
+                title="Add 1 Strip (+1)"
+                class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-500/20 hover:text-emerald-300 flex items-center justify-center text-slate-200 transition-colors"
+              >
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <!-- Edit Batch Button -->
+            <button
+              onclick="openMedModal('${item.id}')"
+              title="Edit medicine details"
+              class="p-2 rounded-xl bg-bgDeep border border-borderSubtle hover:border-slate-500 text-slate-400 hover:text-white transition-colors"
+            >
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * TAB 2: EXPIRY DATE & BATCH RADAR (FEFO)
+     * =========================================================================
+     */
+    function setExpiryFilter(filterKey) {
+      appState.expiryFilter = filterKey;
+      document.querySelectorAll('.exp-filter-btn').forEach(btn => {
+        const key = btn.dataset.expFilter;
+        if (key === filterKey) {
+          btn.className = 'exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-bgDeep transition-all';
+        } else {
+          btn.className = 'exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-surface border border-borderSubtle text-slate-300 hover:border-slate-500 transition-all';
+        }
+      });
+      renderExpiryRadar();
+    }
+
+    function removeBatch(medId) {
+      const med = appState.medicines.find(m => m.id === medId);
+      if (!med) return;
+      appState.medicines = appState.medicines.filter(m => m.id !== medId);
+      saveAppState();
+      renderActiveTab();
+      showToast(`Removed batch ${med.batch} (${med.brand}) from active shelf`);
+    }
+
+    function renderExpiryRadar() {
+      const tbody = document.getElementById('expiryTableBody');
+      tbody.innerHTML = '';
+
+      // Sort strictly by FEFO (First Expiry, First Out)
+      const sorted = [...appState.medicines].sort((a, b) => new Date(a.expiry) - new Date(b.expiry));
+
+      const filtered = sorted.filter(m => {
+        const days = getDaysUntilExpiry(m.expiry);
+        if (appState.expiryFilter === 'expired') return days < 0;
+        if (appState.expiryFilter === '30') return days >= 0 && days <= 30;
+        if (appState.expiryFilter === '90') return days > 30 && days <= 90;
+        if (appState.expiryFilter === 'safe') return days > 90;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-10 text-center text-slate-400">
+              No medicine batches match this expiry filter.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      filtered.forEach(med => {
+        const days = getDaysUntilExpiry(med.expiry);
+        const riskValue = med.strips * med.ptr;
+
+        let statusPill = '';
+        let rowHighlight = 'hover:bg-surfaceHover/60';
+
+        if (days < 0) {
+          statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">Expired ${Math.abs(days)}d ago</span>`;
+          rowHighlight = 'bg-rose-500/[0.06] hover:bg-rose-500/[0.1]';
+        } else if (days <= 30) {
+          statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">${days} days left</span>`;
+          rowHighlight = 'bg-amber-500/[0.04] hover:bg-amber-500/[0.08]';
+        } else if (days <= 90) {
+          statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-yellow-500/15 text-yellow-200 border border-yellow-500/30">${days} days left</span>`;
+        } else {
+          statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${days} days left</span>`;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = `transition-colors ${rowHighlight}`;
+        tr.innerHTML = `
+          <td class="py-3.5 px-4">
+            <div class="font-bold text-white">${med.brand}</div>
+            <div class="text-[11px] text-slate-400">${med.salt}</div>
+          </td>
+          <td class="py-3.5 px-3">
+            <div class="font-mono text-slate-200">${med.batch}</div>
+            <div class="text-[11px] text-sky-400">${med.rack}</div>
+          </td>
+          <td class="py-3.5 px-3 font-semibold text-slate-200 whitespace-nowrap">${med.expiry}</td>
+          <td class="py-3.5 px-3 whitespace-nowrap">${statusPill}</td>
+          <td class="py-3.5 px-3 text-center font-bold text-slate-200">${med.strips}</td>
+          <td class="py-3.5 px-3 text-right font-semibold ${days <= 60 ? 'text-rose-300' : 'text-slate-300'}">${formatINR(riskValue)}</td>
+          <td class="py-3.5 px-3 text-slate-300">${med.supplier || '—'}</td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap">
+            <button
+              onclick="removeBatch('${med.id}')"
+              title="Mark returned to distributor or remove expired stock"
+              class="px-2.5 py-1.5 rounded-lg bg-bgDeep hover:bg-rose-500/20 border border-borderSubtle hover:border-rose-500/40 text-slate-300 hover:text-rose-300 text-[11px] font-medium transition-colors"
+            >
+              Return / Clear
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * TAB 3: LOW STOCK & REORDER MANAGER
+     * =========================================================================
+     */
+    function quickRestock(medId, addQty) {
+      const med = appState.medicines.find(m => m.id === medId);
+      if (!med) return;
+      med.strips += addQty;
+      saveAppState();
+      renderActiveTab();
+      showToast(`Restocked +${addQty} strips of ${med.brand}`);
+    }
+
+    function renderLowStock() {
+      const showAll = document.getElementById('showAllStockToggle').checked;
+      const tbody = document.getElementById('lowStockTableBody');
+      tbody.innerHTML = '';
+
+      const items = showAll
+        ? [...appState.medicines].sort((a, b) => (a.strips - a.reorder) - (b.strips - b.reorder))
+        : appState.medicines.filter(m => m.strips <= m.reorder);
+
+      if (items.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-10 text-center text-emerald-400 font-medium">
+              All medicines are currently above their minimum reorder levels!
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      items.forEach(med => {
+        const isLow = med.strips <= med.reorder;
+        const suggestedQty = Math.max(10, (med.reorder * 2) - med.strips);
+        const estCost = suggestedQty * med.ptr;
+
+        const tr = document.createElement('tr');
+        tr.className = `transition-colors ${isLow ? 'bg-orange-500/[0.04] hover:bg-orange-500/[0.08]' : 'hover:bg-surfaceHover/60'}`;
+        tr.innerHTML = `
+          <td class="py-3.5 px-4">
+            <div class="font-bold text-white flex items-center gap-2">
+              <span>${med.brand}</span>
+              ${isLow ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-orange-500/20 text-orange-300 border border-orange-500/30">LOW</span>' : ''}
+            </div>
+            <div class="text-[11px] text-slate-400">${med.salt} • ${med.pack}</div>
+          </td>
+          <td class="py-3.5 px-3 text-center">
+            <span class="font-bold text-sm ${isLow ? 'text-orange-400' : 'text-emerald-400'}">${med.strips}</span>
+          </td>
+          <td class="py-3.5 px-3 text-center text-slate-300">${med.reorder}</td>
+          <td class="py-3.5 px-3 text-center">
+            <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 font-bold">+${suggestedQty} strips</span>
+          </td>
+          <td class="py-3.5 px-3 text-slate-300">${med.supplier || 'Any Distributor'}</td>
+          <td class="py-3.5 px-3 text-right font-semibold text-slate-200">${formatINR(estCost)}</td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap">
+            <button
+              onclick="quickRestock('${med.id}', ${suggestedQty})"
+              class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-bgDeep border border-emerald-500/30 font-semibold text-[11px] transition-all"
+            >
+              + Restock (${suggestedQty})
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function copyWhatsAppOrderList() {
+      const lowItems = appState.medicines.filter(m => m.strips <= m.reorder);
+      if (lowItems.length === 0) {
+        showToast('No low-stock medicines to order right now!');
+        return;
+      }
+
+      const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      let lines = [
+        `*PURCHASE ORDER — MEDICAL STORE*`,
+        `Date: ${todayStr}`,
+        `--------------------------------`
+      ];
+
+      lowItems.forEach((m, idx) => {
+        const orderQty = Math.max(10, (m.reorder * 2) - m.strips);
+        lines.push(`${idx + 1}. *${m.brand}* (${m.pack}) — *${orderQty} Strips* [Salt: ${m.salt}]`);
+      });
+
+      lines.push(`--------------------------------`);
+      lines.push(`Please confirm availability & send bill. Thank you!`);
+
+      copyTextToClipboard(lines.join('\n'), 'WhatsApp Distributor Order List copied!');
+    }
+
+    /**
+     * =========================================================================
+     * TAB 4: CUSTOMER UDHAR (KHATA / CREDIT LEDGER)
+     * =========================================================================
+     */
+    function toggleCustomerHistory(custId) {
+      appState.expandedCustomerIds[custId] = !appState.expandedCustomerIds[custId];
+      renderUdharList();
+    }
+
+    function copyCustomerWhatsAppReminder(custId) {
+      const cust = appState.customers.find(c => c.id === custId);
+      if (!cust) return;
+      const balance = getCustomerBalance(cust);
+
+      const msg = [
+        `Namaste *${cust.name}*,`,
+        `Gentle reminder from your Medical Store regarding your pending medicine Khata balance of *${formatINR(balance)}*.`,
+        `You can pay via UPI or Cash at your convenience. Thank you!`
+      ].join('\n');
+
+      copyTextToClipboard(msg, `Copied WhatsApp reminder for ${cust.name}`);
+    }
+
+    function renderUdharList() {
+      const query = (document.getElementById('udharSearchInput').value || '').trim().toLowerCase();
+      const filterMode = document.getElementById('udharFilterSelect').value;
+      const container = document.getElementById('udharListContainer');
+      container.innerHTML = '';
+
+      const filtered = appState.customers.filter(c => {
+        const bal = getCustomerBalance(c);
+        if (filterMode === 'pending' && bal <= 0) return false;
+        if (filterMode === 'settled' && bal > 0) return false;
+
+        if (!query) return true;
+        return (
+          c.name.toLowerCase().includes(query) ||
+          c.phone.toLowerCase().includes(query) ||
+          (c.note && c.note.toLowerCase().includes(query))
+        );
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="md:col-span-2 bg-surface border border-borderSubtle rounded-2xl p-10 text-center">
+            <i data-lucide="users" class="w-10 h-10 text-slate-500 mx-auto mb-2"></i>
+            <h3 class="text-sm font-semibold text-white">No Khata customers found</h3>
+            <p class="text-xs text-slate-400 mt-1">Adjust your filter or click "+ Add Customer" to open a new Udhar account.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      filtered.forEach(cust => {
+        const balance = getCustomerBalance(cust);
+        const isExpanded = !!appState.expandedCustomerIds[cust.id];
+        const lastTx = cust.transactions[cust.transactions.length - 1];
+
+        const card = document.createElement('div');
+        card.className = 'bg-surface border border-borderSubtle rounded-2xl p-5 flex flex-col justify-between transition-all';
+
+        const txHistoryHtml = isExpanded
+          ? `<div class="mt-4 pt-3 border-t border-borderSubtle space-y-2 max-h-48 overflow-y-auto pr-1">
+               <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Transaction Ledger</div>
+               ${[...cust.transactions].reverse().map(tx => `
+                 <div class="flex items-center justify-between text-xs bg-bgDeep/80 px-3 py-2 rounded-xl border border-borderSubtle/60">
+                   <div class="min-w-0 pr-2">
+                     <div class="text-slate-200 font-medium truncate">${tx.note}</div>
+                     <div class="text-[10px] text-slate-500">${tx.date}</div>
+                   </div>
+                   <span class="font-bold whitespace-nowrap ${tx.type === 'credit' ? 'text-amber-400' : 'text-emerald-400'}">
+                     ${tx.type === 'credit' ? '+' : '-'} ${formatINR(tx.amount)}
+                   </span>
+                 </div>
+               `).join('')}
+             </div>`
+          : '';
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-white">${cust.name}</h3>
+                <div class="text-xs text-slate-400 flex items-center gap-2 mt-0.5">
+                  <span>📞 ${cust.phone}</span>
+                  ${lastTx ? `<span>• Last: ${lastTx.date}</span>` : ''}
+                </div>
+                ${cust.note ? `<p class="text-[11px] text-slate-400 mt-1.5 bg-bgDeep px-2.5 py-1 rounded-lg border border-borderSubtle/70 inline-block">${cust.note}</p>` : ''}
+              </div>
+
+              <div class="text-right shrink-0">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Pending Udhar</div>
+                <div class="text-xl font-extrabold ${balance > 0 ? 'text-amber-400' : 'text-emerald-400'}">
+                  ${formatINR(balance)}
+                </div>
+              </div>
+            </div>
+
+            ${txHistoryHtml}
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-borderSubtle/80 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button
+                onclick="openTxModal('${cust.id}', 'credit')"
+                class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500 text-amber-300 hover:text-bgDeep border border-amber-500/30 text-xs font-semibold transition-all"
+              >
+                + Give Udhar
+              </button>
+              <button
+                onclick="openTxModal('${cust.id}', 'payment')"
+                class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-bgDeep border border-emerald-500/30 text-xs font-semibold transition-all"
+              >
+                - Receive Jama
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              ${balance > 0 ? `
+                <button
+                  onclick="copyCustomerWhatsAppReminder('${cust.id}')"
+                  title="Copy polite WhatsApp payment reminder"
+                  class="p-2 rounded-xl bg-bgDeep hover:bg-emerald-500/15 border border-borderSubtle hover:border-emerald-500/40 text-emerald-400 transition-colors"
+                >
+                  <i data-lucide="message-circle" class="w-4 h-4"></i>
+                </button>
+              ` : ''}
+              <button
+                onclick="toggleCustomerHistory('${cust.id}')"
+                class="px-2.5 py-1.5 rounded-xl bg-bgDeep hover:bg-surfaceHover border border-borderSubtle text-xs text-slate-300 flex items-center gap-1"
+              >
+                <span>History (${cust.transactions.length})</span>
+                <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    /**
+     * =========================================================================
+     * MODALS: ADD/EDIT MEDICINE, NEW CUSTOMER, RECORD TRANSACTION
+     * =========================================================================
+     */
+    function openMedModal(editId = null) {
+      const modal = document.getElementById('medModal');
+      const form = document.getElementById('medForm');
+      form.reset();
+
+      if (editId) {
+        const med = appState.medicines.find(m => m.id === editId);
+        if (!med) return;
+        document.getElementById('medModalTitle').textContent = `Edit Batch: ${med.brand}`;
+        document.getElementById('medId').value = med.id;
+        document.getElementById('medBrand').value = med.brand;
+        document.getElementById('medSalt').value = med.salt;
+        document.getElementById('medMfg').value = med.mfg || '';
+        document.getElementById('medRack').value = med.rack;
+        document.getElementById('medBatch').value = med.batch;
+        document.getElementById('medExpiry').value = med.expiry;
+        document.getElementById('medStrips').value = med.strips;
+        document.getElementById('medReorder').value = med.reorder;
+        document.getElementById('medPack').value = med.pack || '10 Tabs';
+        document.getElementById('medMrp').value = med.mrp;
+        document.getElementById('medPtr').value = med.ptr;
+        document.getElementById('medSupplier').value = med.supplier || '';
+      } else {
+        document.getElementById('medModalTitle').textContent = 'Add Medicine Batch to Stock';
+        document.getElementById('medId').value = '';
+        document.getElementById('medExpiry').value = getRelativeDateISO(365);
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMedModal() {
+      const modal = document.getElementById('medModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveMedicineForm(event) {
+      event.preventDefault();
+      const id = document.getElementById('medId').value;
+      const payload = {
+        id: id || 'med-' + Date.now(),
+        brand: document.getElementById('medBrand').value.trim(),
+        salt: document.getElementById('medSalt').value.trim(),
+        mfg: document.getElementById('medMfg').value.trim(),
+        rack: document.getElementById('medRack').value.trim(),
+        batch: document.getElementById('medBatch').value.trim(),
+        expiry: document.getElementById('medExpiry').value,
+        strips: parseInt(document.getElementById('medStrips').value, 10) || 0,
+        reorder: parseInt(document.getElementById('medReorder').value, 10) || 5,
+        pack: document.getElementById('medPack').value.trim() || '10 Tabs',
+        mrp: parseFloat(document.getElementById('medMrp').value) || 0,
+        ptr: parseFloat(document.getElementById('medPtr').value) || 0,
+        supplier: document.getElementById('medSupplier').value.trim()
+      };
+
+      if (id) {
+        const idx = appState.medicines.findIndex(m => m.id === id);
+        if (idx !== -1) appState.medicines[idx] = payload;
+        showToast(`Updated ${payload.brand}`);
+      } else {
+        appState.medicines.unshift(payload);
+        showToast(`Added ${payload.brand} to inventory`);
+      }
+
+      saveAppState();
+      closeMedModal();
+      renderActiveTab();
+    }
+
+    // Customer Modal
+    function openCustomerModal() {
+      document.getElementById('custName').value = '';
+      document.getElementById('custPhone').value = '';
+      document.getElementById('custNote').value = '';
+      document.getElementById('custInitialAmount').value = '0';
+      document.getElementById('custInitialBillNote').value = '';
+      const modal = document.getElementById('customerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCustomerModal() {
+      const modal = document.getElementById('customerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveNewCustomer(event) {
+      event.preventDefault();
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const note = document.getElementById('custNote').value.trim();
+      const initAmt = parseFloat(document.getElementById('custInitialAmount').value) || 0;
+      const initNote = document.getElementById('custInitialBillNote').value.trim() || 'Opening Udhar Balance';
+
+      const transactions = [];
+      if (initAmt > 0) {
+        transactions.push({
+          id: 'tx-' + Date.now(),
+          date: getRelativeDateISO(0),
+          type: 'credit',
+          amount: initAmt,
+          note: initNote
+        });
+      }
+
+      appState.customers.unshift({
+        id: 'cust-' + Date.now(),
+        name,
+        phone,
+        note,
+        transactions
+      });
+
+      saveAppState();
+      closeCustomerModal();
+      switchTab('udhar');
+      showToast(`Created Khata for ${name}`);
+    }
+
+    // Transaction Modal
+    function openTxModal(custId, type = 'credit') {
+      const cust = appState.customers.find(c => c.id === custId);
+      if (!cust) return;
+      document.getElementById('txCustomerId').value = custId;
+      document.getElementById('txCustomerSubtitle').textContent = `${cust.name} • Current Balance: ${formatINR(getCustomerBalance(cust))}`;
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txNote').value = '';
+      setTxType(type);
+
+      const modal = document.getElementById('txModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTxModal() {
+      const modal = document.getElementById('txModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setTxType(type) {
+      document.getElementById('txType').value = type;
+      const btnCredit = document.getElementById('btnTypeCredit');
+      const btnPayment = document.getElementById('btnTypePayment');
+      const submitBtn = document.getElementById('txSubmitBtn');
+
+      if (type === 'credit') {
+        btnCredit.className = 'py-2 rounded-lg font-bold bg-amber-500 text-bgDeep transition-all';
+        btnPayment.className = 'py-2 rounded-lg font-medium text-slate-400 hover:text-white transition-all';
+        submitBtn.className = 'px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-bgDeep font-bold';
+        submitBtn.textContent = 'Add Udhar Entry';
+      } else {
+        btnPayment.className = 'py-2 rounded-lg font-bold bg-emerald-500 text-bgDeep transition-all';
+        btnCredit.className = 'py-2 rounded-lg font-medium text-slate-400 hover:text-white transition-all';
+        submitBtn.className = 'px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-bgDeep font-bold';
+        submitBtn.textContent = 'Record Payment (Jama)';
+      }
+    }
+
+    function saveTransaction(event) {
+      event.preventDefault();
+      const custId = document.getElementById('txCustomerId').value;
+      const type = document.getElementById('txType').value;
+      const amount = parseFloat(document.getElementById('txAmount').value) || 0;
+      const note = document.getElementById('txNote').value.trim();
+
+      const cust = appState.customers.find(c => c.id === custId);
+      if (!cust || amount <= 0) return;
+
+      cust.transactions.push({
+        id: 'tx-' + Date.now(),
+        date: getRelativeDateISO(0),
+        type,
+        amount,
+        note
+      });
+
+      appState.expandedCustomerIds[custId] = true;
+      saveAppState();
+      closeTxModal();
+      renderActiveTab();
+      showToast(type === 'credit' ? `Added ${formatINR(amount)} Udhar` : `Recorded ${formatINR(amount)} payment`);
+    }
+
+    /**
+     * =========================================================================
+     * CSV EXPORTS, CLIPBOARD & DATA MANAGEMENT
+     * =========================================================================
+     */
+    function toggleDataMenu() {
+      const menu = document.getElementById('dataMenuDropdown');
+      menu.classList.toggle('hidden');
+    }
+
+    function downloadCSV(filename, csvContent) {
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportInventoryCSV() {
+      toggleDataMenu();
+      const headers = ['Brand Name', 'Generic Salt', 'Manufacturer', 'Rack', 'Batch', 'Expiry', 'Strips', 'Reorder Level', 'MRP', 'PTR', 'Supplier'];
+      const rows = appState.medicines.map(m => [
+        `"${m.brand}"`, `"${m.salt}"`, `"${m.mfg || ''}"`, `"${m.rack}"`, `"${m.batch}"`,
+        m.expiry, m.strips, m.reorder, m.mrp, m.ptr, `"${m.supplier || ''}"`
+      ].join(','));
+      downloadCSV(`pharmacy_stock_${getRelativeDateISO(0)}.csv`, [headers.join(','), ...rows].join('\n'));
+      showToast('Inventory CSV downloaded');
+    }
+
+    function exportUdharCSV() {
+      toggleDataMenu();
+      const headers = ['Customer Name', 'Phone', 'Pending Balance (INR)', 'Note', 'Total Transactions'];
+      const rows = appState.customers.map(c => [
+        `"${c.name}"`, `"${c.phone}"`, getCustomerBalance(c).toFixed(2), `"${c.note || ''}"`, c.transactions.length
+      ].join(','));
+      downloadCSV(`udhar_khata_${getRelativeDateISO(0)}.csv`, [headers.join(','), ...rows].join('\n'));
+      showToast('Udhar Khata CSV downloaded');
+    }
+
+    function copyTextToClipboard(text, successMessage) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMessage);
+      } catch (err) {
+        showToast('Unable to copy text');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function openResetConfirm() {
+      toggleDataMenu();
+      const modal = document.getElementById('resetConfirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetConfirm() {
+      const modal = document.getElementById('resetConfirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetSampleData() {
+      appState.medicines = getDefaultMedicines();
+      appState.customers = getDefaultCustomers();
+      saveAppState();
+      closeResetConfirm();
+      renderActiveTab();
+      showToast('Demo sample data restored');
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      const dropdown = document.getElementById('dataMenuDropdown');
+      const btn = document.getElementById('dataMenuBtn');
+      if (dropdown && btn && !dropdown.contains(e.target) && !btn.contains(e.target)) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    // Initialize Application
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadAppState();
+      await initFirebaseCloudSync();
+      switchTab('salt');
+    });
+  </script>
+</body>
+</html>
