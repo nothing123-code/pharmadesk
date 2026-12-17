@@ -37,7 +37,6 @@
   </script>
 
   <style>
-    /* Sleek dark scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -60,6 +59,27 @@
     .animate-fade {
       animation: fadeIn 0.2s ease-out;
     }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printableInvoiceArea, #printableInvoiceArea * {
+        visibility: visible;
+      }
+      #printableInvoiceArea {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 20px;
+        z-index: 99999;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-bgDeep text-slate-200 font-sans antialiased min-h-screen selection:bg-emerald-500/30 selection:text-emerald-200">
@@ -80,7 +100,7 @@
                 Counter Live
               </span>
             </div>
-            <p class="text-xs text-slate-400">Salt Substitute Finder • FEFO Expiry • Low Stock • Udhar Khata</p>
+            <p class="text-xs text-slate-400">POS Billing • Salt Finder • FEFO Expiry • Low Stock • Udhar Khata</p>
           </div>
         </div>
       </div>
@@ -89,6 +109,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <!-- Cloud Sync Status / Connect Button -->
         <button
+          type="button"
           onclick="openCloudSyncModal()"
           id="cloudSyncHeaderBtn"
           title="Configure free Firebase live sync between your Phone and PC"
@@ -100,6 +121,7 @@
 
         <!-- Active Shop / Account Badge & Switcher -->
         <button
+          type="button"
           onclick="openAuthModal('login')"
           class="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-borderSubtle hover:border-emerald-500/40 text-xs font-medium text-slate-200 transition-all"
         >
@@ -110,6 +132,7 @@
 
         <!-- Primary Quick Add Medicine Button -->
         <button
+          type="button"
           onclick="openMedModal()"
           class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-bgDeep font-bold text-xs transition-all shadow-lg shadow-emerald-500/15"
         >
@@ -120,6 +143,7 @@
         <!-- Data / Backup / CSV Dropdown -->
         <div class="relative">
           <button
+            type="button"
             id="dataMenuBtn"
             onclick="toggleDataMenu()"
             class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-borderSubtle text-xs font-medium text-slate-200 transition-all"
@@ -133,29 +157,33 @@
             id="dataMenuDropdown"
             class="hidden absolute right-0 mt-2 w-60 rounded-2xl bg-surface border border-borderSubtle shadow-2xl py-2 z-40 text-xs"
           >
-            <button onclick="exportFullBackupJSON()" class="w-full px-4 py-2.5 text-left hover:bg-surfaceHover flex items-center gap-2.5 text-emerald-300 font-semibold">
+            <button type="button" onclick="exportFullBackupJSON()" class="w-full px-4 py-2.5 text-left hover:bg-surfaceHover flex items-center gap-2.5 text-emerald-300 font-semibold">
               <i data-lucide="download" class="w-4 h-4"></i>
               <span>Export Full Backup (.JSON)</span>
             </button>
-            <button onclick="triggerRestoreJSON()" class="w-full px-4 py-2.5 text-left hover:bg-surfaceHover flex items-center gap-2.5 text-sky-300 font-medium">
+            <button type="button" onclick="triggerRestoreJSON()" class="w-full px-4 py-2.5 text-left hover:bg-surfaceHover flex items-center gap-2.5 text-sky-300 font-medium">
               <i data-lucide="upload" class="w-4 h-4"></i>
               <span>Restore Backup (.JSON)</span>
             </button>
             <div class="my-1 border-t border-borderSubtle"></div>
-            <button onclick="exportInventoryCSV()" class="w-full px-4 py-2 text-left hover:bg-surfaceHover flex items-center gap-2.5 text-slate-300">
+            <button type="button" onclick="exportInventoryCSV()" class="w-full px-4 py-2 text-left hover:bg-surfaceHover flex items-center gap-2.5 text-slate-300">
               <i data-lucide="file-spreadsheet" class="w-4 h-4 text-slate-400"></i>
               <span>Export Stock CSV</span>
             </button>
-            <button onclick="exportUdharCSV()" class="w-full px-4 py-2 text-left hover:bg-surfaceHover flex items-center gap-2.5 text-slate-300">
+            <button type="button" onclick="exportUdharCSV()" class="w-full px-4 py-2 text-left hover:bg-surfaceHover flex items-center gap-2.5 text-slate-300">
               <i data-lucide="file-text" class="w-4 h-4 text-slate-400"></i>
               <span>Export Udhar Khata CSV</span>
             </button>
             <div class="my-1 border-t border-borderSubtle"></div>
-            <button onclick="seedLargeCatalogSample()" class="w-full px-4 py-2 text-left hover:bg-surfaceHover flex items-center gap-2.5 text-amber-300">
+            <button type="button" onclick="seedLargeCatalogSample()" class="w-full px-4 py-2 text-left hover:bg-surfaceHover flex items-center gap-2.5 text-amber-300">
               <i data-lucide="layers" class="w-4 h-4"></i>
               <span>Load 156 Large-Shop SKUs</span>
             </button>
-            <button onclick="openResetConfirm()" class="w-full px-4 py-2 text-left hover:bg-surfaceHover flex items-center gap-2.5 text-rose-400">
+            <button type="button" onclick="clearAllToBlankShop()" class="w-full px-4 py-2 text-left hover:bg-surfaceHover flex items-center gap-2.5 text-orange-300">
+              <i data-lucide="eraser" class="w-4 h-4"></i>
+              <span>Clear All Sample Data (Blank)</span>
+            </button>
+            <button type="button" onclick="openResetConfirm()" class="w-full px-4 py-2 text-left hover:bg-surfaceHover flex items-center gap-2.5 text-rose-400">
               <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
               <span>Reset Demo Sample Data</span>
             </button>
@@ -187,6 +215,7 @@
         </div>
         <span id="storagePercentLabel" class="text-[11px] font-mono text-slate-400">1.0%</span>
         <button
+          type="button"
           id="persistStorageBtn"
           onclick="requestPersistentStorage()"
           class="px-3 py-1.5 rounded-xl bg-bgDeep hover:bg-surfaceHover border border-borderSubtle hover:border-emerald-500/40 text-[11px] font-semibold text-emerald-300 transition-all whitespace-nowrap"
@@ -250,6 +279,18 @@
     <!-- Primary Feature Tabs -->
     <nav class="flex flex-wrap items-center gap-2 pt-1">
       <button
+        type="button"
+        id="tab-btn-billing"
+        onclick="switchTab('billing')"
+        class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-surface border border-borderSubtle text-slate-300 hover:bg-surfaceHover transition-all"
+      >
+        <i data-lucide="receipt" class="w-4 h-4 text-sky-400"></i>
+        <span>Billing & Invoice</span>
+        <span id="badge-tab-billing" class="px-2 py-0.5 rounded-full text-[11px] bg-sky-500/20 text-sky-300 font-bold">0</span>
+      </button>
+
+      <button
+        type="button"
         id="tab-btn-salt"
         onclick="switchTab('salt')"
         class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-bgDeep transition-all"
@@ -259,6 +300,7 @@
       </button>
 
       <button
+        type="button"
         id="tab-btn-expiry"
         onclick="switchTab('expiry')"
         class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-surface border border-borderSubtle text-slate-300 hover:bg-surfaceHover transition-all"
@@ -269,6 +311,7 @@
       </button>
 
       <button
+        type="button"
         id="tab-btn-lowstock"
         onclick="switchTab('lowstock')"
         class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-surface border border-borderSubtle text-slate-300 hover:bg-surfaceHover transition-all"
@@ -279,6 +322,7 @@
       </button>
 
       <button
+        type="button"
         id="tab-btn-udhar"
         onclick="switchTab('udhar')"
         class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-surface border border-borderSubtle text-slate-300 hover:bg-surfaceHover transition-all"
@@ -288,6 +332,181 @@
         <span id="badge-tab-udhar" class="px-2 py-0.5 rounded-full text-[11px] bg-amber-500/20 text-amber-300 font-bold">0</span>
       </button>
     </nav>
+
+    <!-- ===================================================================== -->
+    <!-- PANEL 0: COUNTER POS BILLING & INVOICE GENERATOR                      -->
+    <!-- ===================================================================== -->
+    <section id="panel-billing" class="tab-panel hidden space-y-6 animate-fade">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left 7 Cols: Search & Add Medicines to Bill -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                <i data-lucide="scan-line" class="w-4 h-4 text-sky-400"></i>
+                <span>Add Medicines to Retail Bill</span>
+              </h2>
+              <span class="text-[11px] text-slate-400">Auto-deducts strips on checkout</span>
+            </div>
+
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                type="text"
+                id="billingMedSearchInput"
+                oninput="renderBillingMedPicker()"
+                placeholder="Type medicine brand, salt composition, or batch..."
+                class="w-full bg-bgDeep border border-borderSubtle focus:border-sky-500 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none"
+              />
+            </div>
+
+            <div id="billingMedPickerList" class="divide-y divide-borderSubtle/70 max-h-80 overflow-y-auto rounded-xl border border-borderSubtle bg-bgDeep/50"></div>
+          </div>
+
+          <!-- Recent Invoices History -->
+          <div class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Recent Invoices</h3>
+              <span id="invoiceHistoryCountLabel" class="text-xs text-slate-400">0 invoices</span>
+            </div>
+            <div id="invoiceHistoryList" class="space-y-2 max-h-72 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Current Invoice Cart & Checkout -->
+        <div class="lg:col-span-5">
+          <div class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5 space-y-4 sticky top-24">
+            <div class="flex items-center justify-between border-b border-borderSubtle pb-3">
+              <div>
+                <h2 class="text-sm font-bold text-white">Current Counter Invoice</h2>
+                <p id="nextInvoiceNumberLabel" class="text-[11px] text-sky-400 font-mono">INV-1001</p>
+              </div>
+              <button
+                type="button"
+                onclick="clearBillingCart()"
+                class="text-xs text-slate-400 hover:text-rose-400 transition-colors"
+              >
+                Clear Cart
+              </button>
+            </div>
+
+            <!-- Patient / Doctor / Payment Mode -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block text-slate-400 mb-1">Patient / Customer Name</label>
+                <input
+                  type="text"
+                  id="billCustomerName"
+                  placeholder="Walk-in Customer"
+                  class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500"
+                />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Mobile (For WhatsApp Bill)</label>
+                <input
+                  type="tel"
+                  id="billCustomerPhone"
+                  placeholder="98250XXXXX"
+                  class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500"
+                />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Prescribed By (Doctor)</label>
+                <input
+                  type="text"
+                  id="billDoctorName"
+                  placeholder="Optional Dr. Name"
+                  class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500"
+                />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Payment Mode *</label>
+                <select
+                  id="billPaymentMode"
+                  onchange="toggleBillUdharCustomerSelect()"
+                  class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500"
+                >
+                  <option value="Cash">Cash (Paid)</option>
+                  <option value="UPI">UPI / QR (Paid)</option>
+                  <option value="Card">Card (Paid)</option>
+                  <option value="Udhar">Add to Udhar Khata</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Udhar Khata Customer Picker (Shown when Payment Mode === 'Udhar') -->
+            <div id="billUdharCustomerBox" class="hidden text-xs bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
+              <label class="block text-amber-300 font-semibold mb-1">Select Khata Customer Account *</label>
+              <select
+                id="billUdharCustomerId"
+                class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500"
+              ></select>
+            </div>
+
+            <!-- Cart Line Items -->
+            <div id="billingCartItems" class="space-y-2 max-h-64 overflow-y-auto border-y border-borderSubtle py-3"></div>
+
+            <!-- Discount & GST Options -->
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block text-slate-400 mb-1">Discount (%)</label>
+                <input
+                  type="number"
+                  id="billDiscountPct"
+                  min="0"
+                  max="100"
+                  step="0.5"
+                  value="0"
+                  oninput="renderBillingCart()"
+                  class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-sky-500"
+                />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">GST Mode</label>
+                <select
+                  id="billGstMode"
+                  onchange="renderBillingCart()"
+                  class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-sky-500"
+                >
+                  <option value="inclusive">MRP Inclusive of GST</option>
+                  <option value="extra12">+12% GST Extra</option>
+                  <option value="extra5">+5% GST Extra</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Totals Summary -->
+            <div class="bg-bgDeep border border-borderSubtle rounded-xl p-3.5 space-y-1.5 text-xs">
+              <div class="flex justify-between text-slate-400">
+                <span>Subtotal (MRP)</span>
+                <span id="billSubtotalText">₹0</span>
+              </div>
+              <div class="flex justify-between text-emerald-400">
+                <span>Discount</span>
+                <span id="billDiscountText">- ₹0</span>
+              </div>
+              <div class="flex justify-between text-slate-400">
+                <span>Tax / GST</span>
+                <span id="billGstText">Incl.</span>
+              </div>
+              <div class="flex justify-between text-base font-extrabold text-white pt-2 border-t border-borderSubtle">
+                <span>Grand Total</span>
+                <span id="billGrandTotalText" class="text-sky-400">₹0</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="finalizeAndGenerateInvoice()"
+              class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-bgDeep font-extrabold text-xs sm:text-sm transition-all shadow-lg shadow-sky-500/20 flex items-center justify-center gap-2"
+            >
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>Generate & Print Invoice</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- ===================================================================== -->
     <!-- PANEL 1: COMPOSITION & SUBSTITUTE SEARCH (SALT FINDER)                -->
@@ -305,6 +524,7 @@
               class="w-full bg-bgDeep border border-borderSubtle focus:border-emerald-500 rounded-xl pl-10 pr-10 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none"
             />
             <button
+              type="button"
               id="clearSaltSearchBtn"
               onclick="clearSaltSearch()"
               class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
@@ -322,11 +542,11 @@
         <!-- Quick Salt Chips -->
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <span class="text-slate-500">Quick Salts:</span>
-          <button onclick="quickSaltFilter('Paracetamol')" class="px-2.5 py-1 rounded-lg bg-bgDeep hover:bg-surfaceHover border border-borderSubtle text-slate-300">Paracetamol</button>
-          <button onclick="quickSaltFilter('Pantoprazole')" class="px-2.5 py-1 rounded-lg bg-bgDeep hover:bg-surfaceHover border border-borderSubtle text-slate-300">Pantoprazole</button>
-          <button onclick="quickSaltFilter('Aceclofenac')" class="px-2.5 py-1 rounded-lg bg-bgDeep hover:bg-surfaceHover border border-borderSubtle text-slate-300">Aceclofenac</button>
-          <button onclick="quickSaltFilter('Amoxicillin')" class="px-2.5 py-1 rounded-lg bg-bgDeep hover:bg-surfaceHover border border-borderSubtle text-slate-300">Amoxicillin</button>
-          <button onclick="quickSaltFilter('Telmisartan')" class="px-2.5 py-1 rounded-lg bg-bgDeep hover:bg-surfaceHover border border-borderSubtle text-slate-300">Telmisartan</button>
+          <button type="button" onclick="quickSaltFilter('Paracetamol')" class="px-2.5 py-1 rounded-lg bg-bgDeep hover:bg-surfaceHover border border-borderSubtle text-slate-300">Paracetamol</button>
+          <button type="button" onclick="quickSaltFilter('Pantoprazole')" class="px-2.5 py-1 rounded-lg bg-bgDeep hover:bg-surfaceHover border border-borderSubtle text-slate-300">Pantoprazole</button>
+          <button type="button" onclick="quickSaltFilter('Aceclofenac')" class="px-2.5 py-1 rounded-lg bg-bgDeep hover:bg-surfaceHover border border-borderSubtle text-slate-300">Aceclofenac</button>
+          <button type="button" onclick="quickSaltFilter('Amoxicillin')" class="px-2.5 py-1 rounded-lg bg-bgDeep hover:bg-surfaceHover border border-borderSubtle text-slate-300">Amoxicillin</button>
+          <button type="button" onclick="quickSaltFilter('Telmisartan')" class="px-2.5 py-1 rounded-lg bg-bgDeep hover:bg-surfaceHover border border-borderSubtle text-slate-300">Telmisartan</button>
         </div>
       </div>
 
@@ -339,11 +559,11 @@
     <section id="panel-expiry" class="tab-panel hidden space-y-4 animate-fade">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="setExpiryFilter('all')" data-exp-filter="all" class="exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-bgDeep">All Batches (FEFO)</button>
-          <button onclick="setExpiryFilter('expired')" data-exp-filter="expired" class="exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-surface border border-borderSubtle text-slate-300">Expired</button>
-          <button onclick="setExpiryFilter('30')" data-exp-filter="30" class="exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-surface border border-borderSubtle text-slate-300">≤ 30 Days</button>
-          <button onclick="setExpiryFilter('90')" data-exp-filter="90" class="exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-surface border border-borderSubtle text-slate-300">31 – 90 Days</button>
-          <button onclick="setExpiryFilter('safe')" data-exp-filter="safe" class="exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-surface border border-borderSubtle text-slate-300">Safe (&gt;90d)</button>
+          <button type="button" onclick="setExpiryFilter('all')" data-exp-filter="all" class="exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-bgDeep">All Batches (FEFO)</button>
+          <button type="button" onclick="setExpiryFilter('expired')" data-exp-filter="expired" class="exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-surface border border-borderSubtle text-slate-300">Expired</button>
+          <button type="button" onclick="setExpiryFilter('30')" data-exp-filter="30" class="exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-surface border border-borderSubtle text-slate-300">≤ 30 Days</button>
+          <button type="button" onclick="setExpiryFilter('90')" data-exp-filter="90" class="exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-surface border border-borderSubtle text-slate-300">31 – 90 Days</button>
+          <button type="button" onclick="setExpiryFilter('safe')" data-exp-filter="safe" class="exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-surface border border-borderSubtle text-slate-300">Safe (&gt;90d)</button>
         </div>
       </div>
 
@@ -379,6 +599,7 @@
         </label>
 
         <button
+          type="button"
           onclick="copyWhatsAppOrderList()"
           class="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-bgDeep font-bold text-xs transition-all"
         >
@@ -436,6 +657,7 @@
         </div>
 
         <button
+          type="button"
           onclick="openCustomerModal()"
           class="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-bgDeep font-bold text-xs transition-all shrink-0"
         >
@@ -452,69 +674,81 @@
   <!-- ======================================================================= -->
   <!-- MODAL 1: ADD / EDIT MEDICINE BATCH                                      -->
   <!-- ======================================================================= -->
-  <div id="medModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="bg-surface border border-borderSubtle rounded-2xl max-w-2xl w-full p-6 shadow-2xl my-8">
-      <div class="flex items-center justify-between pb-4 border-b border-borderSubtle">
-        <h3 id="medModalTitle" class="text-base font-bold text-white">Add Medicine Batch to Stock</h3>
-        <button onclick="closeMedModal()" class="text-slate-400 hover:text-white p-1">
+  <div id="medModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-surface border border-borderSubtle rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl my-8">
+      <div class="flex items-center justify-between pb-3 border-b border-borderSubtle">
+        <h3 id="medModalTitle" class="text-base sm:text-lg font-bold text-white">Add Medicine Batch</h3>
+        <button type="button" onclick="closeMedModal()" class="text-slate-400 hover:text-white p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <form id="medForm" onsubmit="saveMedicineForm(event)" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-        <input type="hidden" id="medId" />
+      <form id="medForm" onsubmit="saveMedicineForm(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-4 text-xs">
+        <input type="hidden" id="medIdInput" />
+
         <div>
-          <label class="block text-slate-300 font-medium mb-1">Brand Name *</label>
-          <input type="text" id="medBrand" required placeholder="e.g. Dolo 650 Tablet" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-slate-300 font-medium mb-1">Generic Composition / Salt *</label>
-          <input type="text" id="medSalt" required placeholder="e.g. Paracetamol 650mg" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-slate-300 font-medium mb-1">Manufacturer / Company</label>
-          <input type="text" id="medMfg" placeholder="e.g. Micro Labs" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-slate-300 font-medium mb-1">Rack / Shelf Location *</label>
-          <input type="text" id="medRack" required placeholder="e.g. Rack A-1" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-slate-300 font-medium mb-1">Batch Number *</label>
-          <input type="text" id="medBatch" required placeholder="e.g. DL650-92A" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-slate-300 font-medium mb-1">Expiry Date *</label>
-          <input type="date" id="medExpiry" required class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-slate-300 font-medium mb-1">Available Strips *</label>
-          <input type="number" id="medStrips" required min="0" value="10" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-slate-300 font-medium mb-1">Low-Stock Reorder Level *</label>
-          <input type="number" id="medReorder" required min="1" value="10" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-slate-300 font-medium mb-1">Pack Size</label>
-          <input type="text" id="medPack" value="10 Tabs" placeholder="e.g. 15 Tabs" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-slate-300 font-medium mb-1">Preferred Distributor / Supplier</label>
-          <input type="text" id="medSupplier" placeholder="e.g. Shreeji Pharma" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-slate-300 font-medium mb-1">MRP per Strip (₹) *</label>
-          <input type="number" id="medMrp" required min="0" step="0.01" placeholder="0.00" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-slate-300 font-medium mb-1">PTR / Purchase Rate (₹) *</label>
-          <input type="number" id="medPtr" required min="0" step="0.01" placeholder="0.00" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+          <label class="block text-slate-400 mb-1">Brand Name *</label>
+          <input type="text" id="medBrandInput" required placeholder="e.g. Dolo 650 Tablet" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
         </div>
 
-        <div class="sm:col-span-2 flex justify-end gap-2 pt-3 border-t border-borderSubtle">
-          <button type="button" onclick="closeMedModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-bgDeep font-bold">Save Batch</button>
+        <div>
+          <label class="block text-slate-400 mb-1">Generic Salt Composition *</label>
+          <input type="text" id="medSaltInput" required placeholder="e.g. Paracetamol 650mg" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1">Manufacturer / Company</label>
+          <input type="text" id="medMfgInput" placeholder="e.g. Micro Labs" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1">Rack / Shelf Location</label>
+          <input type="text" id="medRackInput" placeholder="e.g. Rack A-1" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1">Batch Number *</label>
+          <input type="text" id="medBatchInput" required placeholder="e.g. DL650-92A" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1">Expiry Date *</label>
+          <input type="date" id="medExpiryInput" required class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1">Current Strips in Stock *</label>
+          <input type="number" id="medStripsInput" required min="0" value="10" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1">Low-Stock Reorder Level *</label>
+          <input type="number" id="medReorderInput" required min="1" value="10" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1">Pack Size</label>
+          <input type="text" id="medPackInput" placeholder="e.g. 15 Tabs" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1">Distributor / Supplier</label>
+          <input type="text" id="medSupplierInput" placeholder="e.g. Shreeji Pharma" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1">MRP per Strip (₹) *</label>
+          <input type="number" id="medMrpInput" required min="0" step="0.01" placeholder="33.75" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1">Purchase PTR per Strip (₹) *</label>
+          <input type="number" id="medPtrInput" required min="0" step="0.01" placeholder="24.10" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div class="sm:col-span-2 flex items-center justify-end gap-3 pt-3 border-t border-borderSubtle">
+          <button type="button" onclick="closeMedModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-bgDeep font-bold">Save Medicine Batch</button>
         </div>
       </form>
     </div>
@@ -523,40 +757,38 @@
   <!-- ======================================================================= -->
   <!-- MODAL 2: ADD NEW UDHAR CUSTOMER                                         -->
   <!-- ======================================================================= -->
-  <div id="customerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="bg-surface border border-borderSubtle rounded-2xl max-w-md w-full p-6 shadow-2xl">
-      <div class="flex items-center justify-between pb-4 border-b border-borderSubtle">
-        <h3 class="text-base font-bold text-white">Open New Customer Khata</h3>
-        <button onclick="closeCustomerModal()" class="text-slate-400 hover:text-white p-1">
+  <div id="customerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-surface border border-borderSubtle rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-borderSubtle">
+        <h3 class="text-base font-bold text-white">Add Udhar (Khata) Customer</h3>
+        <button type="button" onclick="closeCustomerModal()" class="text-slate-400 hover:text-white p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <form onsubmit="saveNewCustomer(event)" class="mt-4 space-y-3 text-xs">
+      <form onsubmit="saveCustomerForm(event)" class="space-y-3.5 mt-4 text-xs">
         <div>
-          <label class="block text-slate-300 font-medium mb-1">Customer / Doctor / Clinic Name *</label>
-          <input type="text" id="custName" required placeholder="e.g. Rajeshbhai Patel" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" />
+          <label class="block text-slate-400 mb-1">Customer / Clinic Name *</label>
+          <input type="text" id="custNameInput" required placeholder="e.g. Rajeshbhai Patel" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" />
         </div>
+
         <div>
-          <label class="block text-slate-300 font-medium mb-1">WhatsApp / Mobile Number *</label>
-          <input type="tel" id="custPhone" required placeholder="e.g. 9825012345" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" />
+          <label class="block text-slate-400 mb-1">WhatsApp Mobile Number *</label>
+          <input type="tel" id="custPhoneInput" required placeholder="e.g. 9825041289" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" />
         </div>
+
         <div>
-          <label class="block text-slate-300 font-medium mb-1">Address / Society / Note</label>
-          <input type="text" id="custNote" placeholder="e.g. Near Bus Stand • Regular BP medicines" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" />
+          <label class="block text-slate-400 mb-1">Address / Doctor / Notes</label>
+          <input type="text" id="custNoteInput" placeholder="e.g. Regular BP/Diabetes medicines" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-slate-300 font-medium mb-1">Opening Udhar (₹)</label>
-            <input type="number" id="custInitialAmount" min="0" step="0.01" value="0" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" />
-          </div>
-          <div>
-            <label class="block text-slate-300 font-medium mb-1">Opening Bill Note</label>
-            <input type="text" id="custInitialBillNote" placeholder="Optional note" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" />
-          </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1">Opening Udhar Balance (₹) (Optional)</label>
+          <input type="number" id="custOpeningInput" min="0" step="0.01" placeholder="0" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" />
         </div>
-        <div class="flex justify-end gap-2 pt-3 border-t border-borderSubtle">
-          <button type="button" onclick="closeCustomerModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Cancel</button>
+
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-borderSubtle">
+          <button type="button" onclick="closeCustomerModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium">Cancel</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-bgDeep font-bold">Create Khata</button>
         </div>
       </form>
@@ -564,42 +796,42 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 3: RECORD UDHAR CREDIT OR JAMA PAYMENT                            -->
+  <!-- MODAL 3: RECORD UDHAR CREDIT OR PAYMENT JAMA                            -->
   <!-- ======================================================================= -->
-  <div id="txModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="bg-surface border border-borderSubtle rounded-2xl max-w-md w-full p-6 shadow-2xl">
+  <div id="txModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-surface border border-borderSubtle rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl">
       <div class="flex items-center justify-between pb-3 border-b border-borderSubtle">
         <div>
-          <h3 class="text-base font-bold text-white">Record Khata Entry</h3>
-          <p id="txCustomerSubtitle" class="text-xs text-slate-400 mt-0.5"></p>
+          <h3 id="txModalTitle" class="text-base font-bold text-white">Record Transaction</h3>
+          <p id="txModalSubtitle" class="text-xs text-slate-400 mt-0.5"></p>
         </div>
-        <button onclick="closeTxModal()" class="text-slate-400 hover:text-white p-1">
+        <button type="button" onclick="closeTxModal()" class="text-slate-400 hover:text-white p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <form onsubmit="saveTransaction(event)" class="mt-4 space-y-4 text-xs">
-        <input type="hidden" id="txCustomerId" />
-        <input type="hidden" id="txType" value="credit" />
+      <form onsubmit="saveTransactionForm(event)" class="space-y-3.5 mt-4 text-xs">
+        <input type="hidden" id="txCustIdInput" />
+        <input type="hidden" id="txTypeInput" />
 
-        <div class="grid grid-cols-2 gap-2 bg-bgDeep p-1 rounded-xl border border-borderSubtle">
-          <button type="button" id="btnTypeCredit" onclick="setTxType('credit')" class="py-2 rounded-lg font-bold bg-amber-500 text-bgDeep">+ Give Udhar</button>
-          <button type="button" id="btnTypePayment" onclick="setTxType('payment')" class="py-2 rounded-lg font-medium text-slate-400">- Receive Jama</button>
+        <div>
+          <label class="block text-slate-400 mb-1">Amount (₹) *</label>
+          <input type="number" id="txAmountInput" required min="1" step="0.01" placeholder="500" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white text-sm font-bold focus:outline-none focus:border-emerald-500" />
         </div>
 
         <div>
-          <label class="block text-slate-300 font-medium mb-1">Amount (₹) *</label>
-          <input type="number" id="txAmount" required min="1" step="0.01" placeholder="Enter amount" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-emerald-500" />
+          <label class="block text-slate-400 mb-1">Date *</label>
+          <input type="date" id="txDateInput" required class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
         </div>
 
         <div>
-          <label class="block text-slate-300 font-medium mb-1">Medicine / Payment Note *</label>
-          <input type="text" id="txNote" required placeholder="e.g. Dolo 650 + Pan-D or UPI Received" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+          <label class="block text-slate-400 mb-1">Medicine / Payment Note *</label>
+          <input type="text" id="txNoteInput" required placeholder="e.g. Cash received / Telma 40 + Pan-D" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
         </div>
 
-        <div class="flex justify-end gap-2 pt-3 border-t border-borderSubtle">
-          <button type="button" onclick="closeTxModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Cancel</button>
-          <button type="submit" id="txSubmitBtn" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-bgDeep font-bold">Add Udhar Entry</button>
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-borderSubtle">
+          <button type="button" onclick="closeTxModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium">Cancel</button>
+          <button type="submit" id="txSubmitBtn" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-bgDeep font-bold">Save Entry</button>
         </div>
       </form>
     </div>
@@ -608,204 +840,213 @@
   <!-- ======================================================================= -->
   <!-- MODAL 4: RESET SAMPLE DATA CONFIRMATION                                 -->
   <!-- ======================================================================= -->
-  <div id="resetConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+  <div id="resetConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="bg-surface border border-borderSubtle rounded-2xl max-w-md w-full p-6 shadow-2xl">
-      <h3 class="text-base font-bold text-white">Restore Default Demo Data?</h3>
+      <h3 class="text-base font-bold text-white">Reset Demo Sample Data?</h3>
       <p class="text-xs text-slate-400 mt-2 leading-relaxed">
-        This will replace your current shop stock and customer Udhar entries with the default demo dataset. Export a JSON backup first if you want to keep your changes.
+        This will restore the default 12 medicines and 3 sample Udhar customers for the current shop workspace. Download a JSON backup first if you want to save your current entries.
       </p>
-      <div class="flex justify-end gap-2 mt-5 text-xs">
-        <button onclick="closeResetConfirm()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Cancel</button>
-        <button onclick="confirmResetSampleData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold">Yes, Restore Demo</button>
+      <div class="flex items-center justify-end gap-3 mt-5">
+        <button type="button" onclick="closeResetConfirm()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-medium">Cancel</button>
+        <button type="button" onclick="confirmResetSampleData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs text-white font-bold">Yes, Reset Data</button>
       </div>
     </div>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 5: SHOP ACCOUNT LOGIN, SIGNUP & WORKSPACE SWITCHER                -->
+  <!-- MODAL 5: SHOP LOGIN / SIGNUP & WORKSPACE ACCOUNT SWITCHER               -->
   <!-- ======================================================================= -->
   <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="bg-surface border border-borderSubtle rounded-2xl max-w-lg w-full p-6 shadow-2xl my-8">
+    <div class="bg-surface border border-borderSubtle rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-8">
       <div class="flex items-center justify-between pb-3 border-b border-borderSubtle">
         <div>
-          <h3 class="text-base font-bold text-white">Shop Workspace & Staff Access</h3>
-          <p class="text-xs text-slate-400 mt-0.5">
-            Active: <strong id="modalActiveShop" class="text-emerald-400">Demo Medical Store</strong>
-            <span id="modalActiveUser" class="text-slate-400 ml-1"></span>
-          </p>
+          <h3 class="text-base sm:text-lg font-bold text-white">Medical Shop Account & Workspace</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Each shop account keeps its own isolated high-capacity inventory & Khata</p>
         </div>
-        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-white p-1">
+        <button type="button" onclick="closeAuthModal()" class="text-slate-400 hover:text-white p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <!-- Mode Switcher -->
-      <div class="grid grid-cols-2 gap-2 bg-bgDeep p-1 rounded-xl border border-borderSubtle mt-4 text-xs">
-        <button type="button" id="authModeLoginBtn" onclick="setAuthMode('login')" class="py-2 rounded-lg font-bold bg-emerald-500 text-bgDeep">Shop Login</button>
-        <button type="button" id="authModeSignupBtn" onclick="setAuthMode('signup')" class="py-2 rounded-lg font-medium text-slate-400">New Shop Signup</button>
+      <!-- Mode Switcher Tabs -->
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-bgDeep border border-borderSubtle mt-4 text-xs">
+        <button type="button" id="authTabLogin" onclick="switchAuthMode('login')" class="py-2 rounded-lg font-bold bg-emerald-500 text-bgDeep">Shop Login / Switch</button>
+        <button type="button" id="authTabSignup" onclick="switchAuthMode('signup')" class="py-2 rounded-lg font-medium text-slate-400 hover:text-white">New Shop Signup</button>
       </div>
 
-      <!-- Login Form -->
-      <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="mt-4 space-y-3 text-xs">
+      <!-- LOGIN FORM -->
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-3.5 mt-4 text-xs">
         <div>
-          <label class="block text-slate-300 font-medium mb-1">Email or Registered Mobile *</label>
-          <input type="text" id="loginIdentifier" required placeholder="demo@pharmadesk.local or 9825000001" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+          <label class="block text-slate-400 mb-1">Registered Email or Mobile *</label>
+          <input type="text" id="loginIdentifierInput" required placeholder="demo@pharmadesk.local" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
         </div>
+
         <div>
-          <label class="block text-slate-300 font-medium mb-1">Password *</label>
-          <input type="password" id="loginPassword" required placeholder="Enter password (demo123 for demo)" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+          <label class="block text-slate-400 mb-1">Password *</label>
+          <input type="password" id="loginPasswordInput" required placeholder="••••••" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
         </div>
-        <div class="flex items-center justify-between pt-2">
-          <button type="button" onclick="switchToQuickDemoSession()" class="text-slate-400 hover:text-emerald-300 underline">Use Quick Demo Session</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-bgDeep font-bold">Unlock Workspace</button>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-bgDeep font-bold">
+          Sign In to Shop Workspace
+        </button>
+
+        <!-- Saved Accounts Quick Switcher -->
+        <div class="pt-3 border-t border-borderSubtle">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Saved Shop Accounts on This Device</div>
+          <div id="savedAccountsList" class="space-y-2 max-h-40 overflow-y-auto"></div>
         </div>
       </form>
 
-      <!-- Signup Form -->
-      <form id="signupForm" onsubmit="handleSignupSubmit(event)" class="hidden mt-4 space-y-3 text-xs">
+      <!-- SIGNUP FORM -->
+      <form id="signupForm" onsubmit="handleSignupSubmit(event)" class="hidden space-y-3 mt-4 text-xs">
+        <div>
+          <label class="block text-slate-400 mb-1">Medical Shop Name *</label>
+          <input type="text" id="signupShopNameInput" required placeholder="e.g. Shreeji Medical & General Store" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-slate-300 font-medium mb-1">Medical Shop Name *</label>
-            <input type="text" id="signupShopName" required placeholder="e.g. Shreeji Medical Store" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500" />
-          </div>
-          <div>
-            <label class="block text-slate-300 font-medium mb-1">Your Role *</label>
-            <select id="signupRole" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500">
-              <option>Owner / Pharmacist</option>
-              <option>Counter Staff</option>
-              <option>Store Manager</option>
+            <label class="block text-slate-400 mb-1">Your Role *</label>
+            <select id="signupRoleInput" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
+              <option value="Owner / Pharmacist">Owner / Pharmacist</option>
+              <option value="Counter Staff">Counter Staff</option>
+              <option value="Store Manager">Store Manager</option>
             </select>
           </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-slate-300 font-medium mb-1">Email Address *</label>
-            <input type="email" id="signupEmail" required placeholder="owner@shop.com" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500" />
-          </div>
-          <div>
-            <label class="block text-slate-300 font-medium mb-1">Mobile Number *</label>
-            <input type="tel" id="signupPhone" required placeholder="9825012345" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500" />
+            <label class="block text-slate-400 mb-1">Shop Mobile Number *</label>
+            <input type="tel" id="signupPhoneInput" required placeholder="98250XXXXX" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-slate-300 font-medium mb-1">Create Password *</label>
-            <input type="password" id="signupPassword" required minlength="4" placeholder="Min 4 characters" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500" />
-          </div>
-          <div>
-            <label class="block text-slate-300 font-medium mb-1">Drug License / GSTIN</label>
-            <input type="text" id="signupLicense" placeholder="Optional DL / GST" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500" />
-          </div>
-        </div>
-        <div class="flex justify-end pt-2">
-          <button type="submit" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-bgDeep font-bold">Create Shop Account</button>
-        </div>
-      </form>
 
-      <!-- Saved Local Workspaces -->
-      <div class="mt-5 pt-4 border-t border-borderSubtle">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Saved Shop Workspaces on This Device</div>
-        <div id="savedAccountsList" class="space-y-2 max-h-36 overflow-y-auto"></div>
-      </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Login Email *</label>
+          <input type="email" id="signupEmailInput" required placeholder="owner@shreejipharma.in" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
 
-      <!-- Optional Cloud / Firebase Configuration Note -->
-      <div class="mt-4 pt-3 border-t border-borderSubtle text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
-        <span>Free Phone + PC Live Sync: Connect a free Firebase project (₹0/month).</span>
-        <button type="button" onclick="closeAuthModal(); openCloudSyncModal();" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 font-semibold">
-          Configure Cloud Sync
+        <div>
+          <label class="block text-slate-400 mb-1">Create Password (min 4 chars) *</label>
+          <input type="password" id="signupPasswordInput" required minlength="4" placeholder="Create strong password" class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1">Drug License / GST Note (Optional)</label>
+          <input type="text" id="signupLicenseInput" placeholder="e.g. DL-20B/21B-10492 • GSTIN 24AA..." class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-bgDeep font-bold">
+          Create Shop Account & Launch Workspace
         </button>
-      </div>
+      </form>
     </div>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 6: FREE FIREBASE CLOUD SYNC SETUP (PHONE + PC LIVE SYNC)          -->
+  <!-- MODAL 6: FREE FIREBASE LIVE PHONE + PC CLOUD SYNC SETUP                 -->
   <!-- ======================================================================= -->
   <div id="cloudSyncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="bg-surface border border-borderSubtle rounded-2xl max-w-2xl w-full p-6 shadow-2xl my-8">
-      <div class="flex items-center justify-between pb-4 border-b border-borderSubtle">
-        <div class="flex items-center gap-2.5">
-          <div class="p-2 rounded-xl bg-sky-500/15 text-sky-400">
-            <i data-lucide="cloud" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 class="text-base font-bold text-white">Free Phone + PC Live Cloud Sync (₹0/Month)</h3>
-            <p class="text-xs text-slate-400">Connect your free Google Firebase project so stock & Udhar sync live across devices</p>
-          </div>
+    <div class="bg-surface border border-borderSubtle rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl my-8">
+      <div class="flex items-center justify-between pb-3 border-b border-borderSubtle">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="cloud" class="w-5 h-5 text-sky-400"></i>
+            <span>Free Live Cloud Sync (Phone + PC)</span>
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">Connect Google Firebase (Spark Free Tier — ₹0/mo) so your phone & counter PC update live</p>
         </div>
-        <button onclick="closeCloudSyncModal()" class="text-slate-400 hover:text-white p-1">
+        <button type="button" onclick="closeCloudSyncModal()" class="text-slate-400 hover:text-white p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <!-- Status & Shop Sync Code -->
-      <div class="mt-4 p-3.5 rounded-xl bg-bgDeep border border-borderSubtle flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div>
-          <span class="text-slate-400">Sync Status:</span>
-          <strong id="cloudModalStatusText" class="text-amber-300 ml-1">Not Connected (Offline IndexedDB)</strong>
+      <form onsubmit="saveAndConnectFirebase(event)" class="space-y-4 mt-4 text-xs">
+        <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-500/25 text-sky-200 leading-relaxed">
+          <strong>How it works:</strong> Use the exact same <strong>Shop Sync ID</strong> and <strong>Firebase Config</strong> on both your shop PC and mobile phone. Every bill, stock edit, and Udhar entry syncs automatically within 1–2 seconds.
         </div>
-        <div class="flex items-center gap-2">
-          <span class="text-slate-400">Shop Sync ID:</span>
-          <code id="cloudShopSyncIdDisplay" class="px-2 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono">my-medical-shop</code>
-        </div>
-      </div>
 
-      <form onsubmit="saveCloudSyncConfig(event)" class="mt-4 space-y-4 text-xs">
         <div>
-          <label class="block text-slate-300 font-medium mb-1">
-            Step 1: Choose Your Shared Shop Sync ID (Use the exact same ID on both Phone & PC) *
-          </label>
+          <label class="block text-slate-300 font-semibold mb-1">Step 1: Enter Your Unique Shop Sync ID *</label>
           <input
             type="text"
-            id="cloudShopSyncIdInput"
+            id="cloudShopIdInput"
             required
-            placeholder="e.g. shreeji-medical-ahmedabad"
-            class="w-full bg-bgDeep border border-borderSubtle focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-white font-mono focus:outline-none"
+            placeholder="e.g. shreeji-medical-01"
+            class="w-full bg-bgDeep border border-borderSubtle rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-sky-500"
           />
-          <p class="text-[11px] text-slate-400 mt-1">
-            Both your shop PC and mobile phone will read and write live stock & Udhar under this exact Shop Sync ID.
-          </p>
         </div>
 
         <div>
-          <label class="block text-slate-300 font-medium mb-1">
-            Step 2: Paste Your Free Firebase Config JSON (from Firebase Console → Project Settings) *
-          </label>
+          <label class="block text-slate-300 font-semibold mb-1">Step 2: Paste Firebase Web App Config (JSON or JS object) *</label>
           <textarea
             id="firebaseConfigTextarea"
-            rows="7"
+            rows="6"
             required
             placeholder='{
-  "apiKey": "AIzaSy...",
-  "authDomain": "your-shop.firebaseapp.com",
-  "projectId": "your-shop",
-  "storageBucket": "your-shop.appspot.com",
-  "messagingSenderId": "123456789",
-  "appId": "1:123456789:web:abcdef"
+  apiKey: "AIzaSy...",
+  authDomain: "your-app.firebaseapp.com",
+  projectId: "your-app",
+  storageBucket: "your-app.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:abcdef"
 }'
-            class="w-full bg-bgDeep border border-borderSubtle focus:border-sky-500 rounded-xl p-3 text-slate-200 font-mono text-[11px] focus:outline-none"
+            class="w-full bg-bgDeep border border-borderSubtle rounded-xl p-3 text-slate-200 font-mono text-[11px] focus:outline-none focus:border-sky-500"
           ></textarea>
-          <p class="text-[11px] text-slate-400 mt-1">
-            Tip: You can paste either the JSON object or the full <code class="text-slate-300">const firebaseConfig = { ... };</code> snippet directly—the app extracts it automatically.
-          </p>
         </div>
+
+        <div id="cloudSyncStatusBanner" class="hidden p-3 rounded-xl text-xs"></div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-borderSubtle">
           <button
             type="button"
-            onclick="disconnectCloudSync()"
-            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 text-slate-300 font-medium"
+            onclick="disconnectFirebaseCloud()"
+            class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-medium"
           >
             Disconnect Cloud
           </button>
+
           <div class="flex items-center gap-2">
-            <button type="button" onclick="closeCloudSyncModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Cancel</button>
+            <button type="button" onclick="closeCloudSyncModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium">Close</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-bgDeep font-bold">
               Connect & Sync Live
             </button>
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 7: PRINTABLE PHARMACY TAX / RETAIL INVOICE RECEIPT                -->
+  <!-- ======================================================================= -->
+  <div id="invoiceReceiptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-surface border border-borderSubtle rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl my-8">
+      <div class="no-print flex items-center justify-between pb-3 border-b border-borderSubtle mb-4">
+        <h3 class="text-base font-bold text-white">Pharmacy Retail Invoice Preview</h3>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="copyInvoiceWhatsApp()"
+            class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-bgDeep border border-emerald-500/30 text-xs font-bold flex items-center gap-1.5"
+          >
+            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+            <span>Copy WhatsApp Receipt</span>
+          </button>
+          <button
+            type="button"
+            onclick="window.print()"
+            class="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-bgDeep text-xs font-bold flex items-center gap-1.5"
+          >
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>Print</span>
+          </button>
+          <button type="button" onclick="closeInvoiceReceiptModal()" class="text-slate-400 hover:text-white p-1">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- White Paper Invoice Body -->
+      <div id="printableInvoiceArea" class="bg-white text-slate-900 rounded-xl p-5 sm:p-6 text-xs space-y-4"></div>
     </div>
   </div>
 
@@ -820,7 +1061,6 @@
   <script>
     /**
      * Helper to generate relative ISO date strings (YYYY-MM-DD) from today
-     * so expiry alerts are always realistic and live regardless of the date opened.
      */
     function getRelativeDateISO(daysOffset) {
       const d = new Date();
@@ -829,8 +1069,7 @@
     }
 
     /**
-     * Default Indian medical shop inventory dataset with overlapping generic salts
-     * so substitute lookup, FEFO expiry alerts, and low-stock reorders work immediately.
+     * Default Indian medical shop inventory dataset
      */
     function getDefaultMedicines() {
       return [
@@ -1018,7 +1257,7 @@
     }
 
     /**
-     * Default customer Udhar (Khata) accounts with sample debit/credit entries
+     * Default customer Udhar (Khata) accounts
      */
     function getDefaultCustomers() {
       return [
@@ -1056,9 +1295,7 @@
     }
 
     /**
-     * Generates a realistic large-pharmacy sample catalog (156 SKUs) across
-     * common therapeutic salts so testing large-scale search, FEFO expiry, and
-     * low-stock reorder lists feels like a busy multi-rack chemist shop.
+     * Generates a realistic large-pharmacy sample catalog (156 SKUs)
      */
     function getLargePharmacySampleMedicines() {
       const base = getDefaultMedicines();
@@ -1110,7 +1347,6 @@
       return [...base, ...extraMeds];
     }
 
-    const STORAGE_KEY = 'pharmadesk_pro_state_v1';
     const ACCOUNTS_STORAGE_KEY = 'pharmadesk_pro_accounts_v1';
     const SESSION_STORAGE_KEY = 'pharmadesk_pro_active_session_v1';
     const CLOUD_CONFIG_STORAGE_KEY = 'pharmadesk_pro_firebase_cfg_v1';
@@ -1118,15 +1354,10 @@
     const IDB_DB_NAME = 'PharmaDeskProHighCapDB';
     const IDB_STORE_NAME = 'shop_workspaces';
 
-    // Live Firebase Cloud Sync Runtime References
     let firebaseDb = null;
     let firebaseUnsubscribe = null;
     let isApplyingRemoteSnapshot = false;
 
-    /**
-     * Lightweight hash helper for local shop login credentials (not cryptographic auth,
-     * suitable for local/browser workspace lock & account switching).
-     */
     function simpleHash(str) {
       let hash = 2166136261;
       for (let i = 0; i < str.length; i++) {
@@ -1154,166 +1385,312 @@
     let appState = {
       medicines: [],
       customers: [],
+      invoices: [],
+      billingCart: [],
+      activeInvoiceReceipt: null,
       activeTab: 'salt',
       expiryFilter: 'all',
       expandedCustomerIds: {},
       accounts: [],
       activeSession: null,
-      authMode: 'login',
-      storageStats: { usedBytes: 0, quotaBytes: 0, persisted: false },
       cloudConnected: false,
-      cloudShopId: 'my-medical-shop'
+      cloudShopId: ''
     };
 
     /**
-     * Parse either pure JSON or a pasted `const firebaseConfig = { ... };` JS snippet
+     * IndexedDB Storage Engine
      */
-    function parseFirebaseConfigInput(rawText) {
-      let cleaned = (rawText || '').trim();
-      const firstBrace = cleaned.indexOf('{');
-      const lastBrace = cleaned.lastIndexOf('}');
-      if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) {
-        throw new Error('Could not find { ... } configuration object.');
-      }
-      cleaned = cleaned.slice(firstBrace, lastBrace + 1);
-      // Convert unquoted JS object keys (e.g. apiKey:) into valid JSON keys ("apiKey":)
-      const jsonReady = cleaned
-        .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-        .replace(/'/g, '"')
-        .replace(/,\s*}/g, '}');
-      const parsed = JSON.parse(jsonReady);
-      if (!parsed.apiKey || !parsed.projectId) {
-        throw new Error('Config must include apiKey and projectId.');
-      }
-      return parsed;
+    function openPharmaIDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE_NAME)) {
+            db.createObjectStore(IDB_STORE_NAME, { keyPath: 'workspaceId' });
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
     }
 
-    function updateCloudSyncUI(connected, statusLabel = null) {
-      appState.cloudConnected = connected;
-      const dot = document.getElementById('cloudSyncDot');
-      const headerLabel = document.getElementById('cloudSyncHeaderLabel');
-      const modalStatus = document.getElementById('cloudModalStatusText');
-      const syncIdDisplay = document.getElementById('cloudShopSyncIdDisplay');
+    async function readWorkspaceFromIDB(workspaceId) {
+      const db = await openPharmaIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE_NAME, 'readonly');
+        const store = tx.objectStore(IDB_STORE_NAME);
+        const req = store.get(workspaceId);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
 
-      if (syncIdDisplay) syncIdDisplay.textContent = appState.cloudShopId || 'my-medical-shop';
+    async function writeWorkspaceToIDB(workspaceId, data) {
+      const db = await openPharmaIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE_NAME, 'readwrite');
+        const store = tx.objectStore(IDB_STORE_NAME);
+        const req = store.put({
+          workspaceId,
+          medicines: data.medicines,
+          customers: data.customers,
+          invoices: data.invoices || [],
+          updatedAt: new Date().toISOString()
+        });
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => reject(req.error);
+      });
+    }
 
-      if (connected) {
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]';
-        if (headerLabel) headerLabel.textContent = statusLabel || `Cloud Live (${appState.cloudShopId})`;
-        if (modalStatus) {
-          modalStatus.textContent = `Connected Live to Firestore (${appState.cloudShopId})`;
-          modalStatus.className = 'text-emerald-400 ml-1';
+    async function refreshStorageQuotaUI() {
+      const capText = document.getElementById('storageCapacityText');
+      const meterBar = document.getElementById('storageMeterBar');
+      const pctLabel = document.getElementById('storagePercentLabel');
+      if (!capText) return;
+
+      const totalRows = appState.medicines.length + appState.customers.length + appState.invoices.length;
+      if (navigator.storage && navigator.storage.estimate) {
+        try {
+          const est = await navigator.storage.estimate();
+          const usedMB = ((est.usage || 0) / (1024 * 1024)).toFixed(2);
+          const quotaGB = ((est.quota || 1073741824) / (1024 * 1024 * 1024)).toFixed(1);
+          const pct = Math.min(100, Math.max(0.5, ((est.usage || 1024) / (est.quota || 1073741824)) * 100));
+          capText.textContent = `${usedMB} MB used of ${quotaGB} GB quota • ${totalRows} total records stored`;
+          if (meterBar) meterBar.style.width = `${pct}%`;
+          if (pctLabel) pctLabel.textContent = `${pct.toFixed(1)}%`;
+        } catch (err) {
+          capText.textContent = `IndexedDB Active • ${totalRows} records stored`;
         }
       } else {
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-400';
-        if (headerLabel) headerLabel.textContent = statusLabel || 'Local Mode';
-        if (modalStatus) {
-          modalStatus.textContent = statusLabel || 'Not Connected (Offline IndexedDB)';
-          modalStatus.className = 'text-amber-300 ml-1';
-        }
+        capText.textContent = `IndexedDB Active • ${totalRows} records stored`;
       }
     }
 
-    async function initFirebaseCloudSync() {
+    async function requestPersistentStorage() {
+      if (navigator.storage && navigator.storage.persist) {
+        const granted = await navigator.storage.persist();
+        const btn = document.getElementById('persistStorageBtn');
+        if (granted) {
+          if (btn) btn.textContent = 'Storage Protected ✓';
+          showToast('Persistent storage granted — browser will not auto-evict shop data');
+        } else {
+          showToast('Install as Desktop/Home-Screen App for maximum storage protection');
+        }
+      } else {
+        showToast('IndexedDB active — export weekly .JSON backups for extra safety');
+      }
+    }
+
+    /**
+     * Load & Save State (IndexedDB + Firebase Cloud Sync)
+     */
+    async function loadAppState() {
       try {
-        const savedCfgRaw = localStorage.getItem(CLOUD_CONFIG_STORAGE_KEY);
-        const savedShopId = localStorage.getItem(CLOUD_SHOP_ID_KEY) || 'my-medical-shop';
-        appState.cloudShopId = savedShopId;
+        const rawAcc = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
+        appState.accounts = rawAcc ? JSON.parse(rawAcc) : getDefaultAccounts();
+      } catch (e) {
+        appState.accounts = getDefaultAccounts();
+      }
 
-        if (!savedCfgRaw || typeof firebase === 'undefined') {
-          updateCloudSyncUI(false, 'Local Mode');
-          return false;
+      try {
+        const rawSess = localStorage.getItem(SESSION_STORAGE_KEY);
+        appState.activeSession = rawSess ? JSON.parse(rawSess) : {
+          accountId: 'demo-shop-1',
+          shopName: 'Demo Medical Store',
+          role: 'Demo'
+        };
+      } catch (e) {
+        appState.activeSession = { accountId: 'demo-shop-1', shopName: 'Demo Medical Store', role: 'Demo' };
+      }
+
+      updateHeaderAccountUI();
+
+      const workspaceId = appState.activeSession?.accountId || 'demo-shop-1';
+      try {
+        const idbData = await readWorkspaceFromIDB(workspaceId);
+        if (idbData) {
+          appState.medicines = Array.isArray(idbData.medicines) ? idbData.medicines : getDefaultMedicines();
+          appState.customers = Array.isArray(idbData.customers) ? idbData.customers : getDefaultCustomers();
+          appState.invoices = Array.isArray(idbData.invoices) ? idbData.invoices : [];
+        } else {
+          appState.medicines = getDefaultMedicines();
+          appState.customers = getDefaultCustomers();
+          appState.invoices = [];
+          await saveAppState();
         }
+      } catch (e) {
+        console.error('Failed to load workspace from IndexedDB:', e);
+        appState.medicines = getDefaultMedicines();
+        appState.customers = getDefaultCustomers();
+        appState.invoices = [];
+      }
 
-        const configObj = JSON.parse(savedCfgRaw);
-        if (!firebase.apps.length) {
-          firebase.initializeApp(configObj);
-        }
+      await refreshStorageQuotaUI();
+    }
 
-        // Sign in anonymously so Firestore rules requiring auth work automatically with zero friction
-        if (firebase.auth && !firebase.auth().currentUser) {
-          await firebase.auth().signInAnonymously();
-        }
+    async function saveAppState() {
+      const workspaceId = appState.activeSession?.accountId || 'demo-shop-1';
+      const payload = {
+        medicines: appState.medicines,
+        customers: appState.customers,
+        invoices: appState.invoices
+      };
 
-        firebaseDb = firebase.firestore();
-        // Enable Firestore offline persistence so counter operations never stall if Wi-Fi drops
-        try {
-          await firebaseDb.enablePersistence({ synchronizeTabs: true });
-        } catch (_) {
-          // Ignore if already enabled in another tab
-        }
-
-        if (firebaseUnsubscribe) {
-          firebaseUnsubscribe();
-          firebaseUnsubscribe = null;
-        }
-
-        const docRef = firebaseDb.collection('pharmadesk_shops').doc(savedShopId);
-
-        // Initial fetch: if cloud doc doesn't exist yet, upload current local shop data
-        const initialSnap = await docRef.get();
-        if (!initialSnap.exists) {
-          await docRef.set({
-            shopName: appState.activeSession?.shopName || savedShopId,
+      try {
+        await writeWorkspaceToIDB(workspaceId, payload);
+        if (firebaseDb && appState.cloudConnected && !isApplyingRemoteSnapshot) {
+          firebaseDb.collection('pharmadesk_shops').doc(appState.cloudShopId).set({
+            shopName: appState.activeSession?.shopName || appState.cloudShopId,
             medicines: appState.medicines,
             customers: appState.customers,
+            invoices: appState.invoices,
             updatedAt: new Date().toISOString()
-          });
-        } else {
-          const remote = initialSnap.data();
-          if (Array.isArray(remote.medicines)) appState.medicines = remote.medicines;
-          if (Array.isArray(remote.customers)) appState.customers = remote.customers;
-          await writeWorkspaceToIDB(appState.activeSession?.accountId || 'demo-shop-1', {
-            medicines: appState.medicines,
-            customers: appState.customers
+          }, { merge: true }).catch(err => {
+            console.error('Cloud push failed (saved locally in IndexedDB):', err);
           });
         }
+      } catch (e) {
+        console.error('Failed to save workspace:', e);
+      }
 
-        // Real-time listener: updates Phone immediately when PC edits, and vice versa
-        firebaseUnsubscribe = docRef.onSnapshot(async (snapshot) => {
-          if (!snapshot.exists) return;
-          const data = snapshot.data();
-          isApplyingRemoteSnapshot = true;
-          try {
-            if (Array.isArray(data.medicines)) appState.medicines = data.medicines;
-            if (Array.isArray(data.customers)) appState.customers = data.customers;
-            await writeWorkspaceToIDB(appState.activeSession?.accountId || 'demo-shop-1', {
-              medicines: appState.medicines,
-              customers: appState.customers
-            });
-            renderActiveTab();
-          } finally {
-            isApplyingRemoteSnapshot = false;
-          }
-        }, (err) => {
-          console.error('Firestore live listener error:', err);
-          updateCloudSyncUI(false, 'Cloud Error (Check Rules)');
+      await refreshStorageQuotaUI();
+    }
+
+    function saveAccountsAndSession() {
+      localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(appState.accounts));
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(appState.activeSession));
+      updateHeaderAccountUI();
+    }
+
+    function updateHeaderAccountUI() {
+      const nameEl = document.getElementById('headerShopName');
+      const roleEl = document.getElementById('headerAccountRole');
+      if (nameEl) nameEl.textContent = appState.activeSession?.shopName || 'Demo Medical Store';
+      if (roleEl) roleEl.textContent = appState.activeSession?.role || 'Demo';
+    }
+
+    function updateCloudSyncHeaderUI() {
+      const dot = document.getElementById('cloudSyncDot');
+      const label = document.getElementById('cloudSyncHeaderLabel');
+      if (!dot || !label) return;
+      if (appState.cloudConnected) {
+        dot.className = 'w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]';
+        label.textContent = `Cloud Live (${appState.cloudShopId})`;
+        label.className = 'text-sky-300 font-semibold';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        label.textContent = 'Local Mode';
+        label.className = 'text-slate-200';
+      }
+    }
+
+    /**
+     * Firebase Cloud Sync Functions
+     */
+    function parseFirebaseConfigInput(rawText) {
+      const trimmed = rawText.trim();
+      const braceStart = trimmed.indexOf('{');
+      const braceEnd = trimmed.lastIndexOf('}');
+      if (braceStart === -1 || braceEnd === -1) {
+        throw new Error('Could not find { ... } configuration object.');
+      }
+      const objLiteral = trimmed.slice(braceStart, braceEnd + 1);
+      try {
+        return JSON.parse(objLiteral);
+      } catch (_) {
+        const jsonified = objLiteral
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'/g, '"')
+          .replace(/,\s*}/g, '}');
+        return JSON.parse(jsonified);
+      }
+    }
+
+    async function initFirebaseConnection(configObj, shopId, pushInitialIfEmpty = true) {
+      if (typeof firebase === 'undefined') {
+        throw new Error('Firebase SDK did not load. Check internet connection.');
+      }
+      if (firebaseUnsubscribe) {
+        firebaseUnsubscribe();
+        firebaseUnsubscribe = null;
+      }
+
+      const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(configObj);
+      await firebase.auth().signInAnonymously();
+      firebaseDb = firebase.firestore(app);
+
+      appState.cloudConnected = true;
+      appState.cloudShopId = shopId;
+      updateCloudSyncHeaderUI();
+
+      const docRef = firebaseDb.collection('pharmadesk_shops').doc(shopId);
+      const docSnap = await docRef.get();
+
+      if (!docSnap.exists && pushInitialIfEmpty) {
+        await docRef.set({
+          shopName: appState.activeSession?.shopName || shopId,
+          medicines: appState.medicines,
+          customers: appState.customers,
+          invoices: appState.invoices,
+          updatedAt: new Date().toISOString()
         });
+      } else if (docSnap.exists) {
+        const remote = docSnap.data();
+        if (Array.isArray(remote.medicines)) appState.medicines = remote.medicines;
+        if (Array.isArray(remote.customers)) appState.customers = remote.customers;
+        if (Array.isArray(remote.invoices)) appState.invoices = remote.invoices;
+        await writeWorkspaceToIDB(appState.activeSession?.accountId || 'demo-shop-1', {
+          medicines: appState.medicines,
+          customers: appState.customers,
+          invoices: appState.invoices
+        });
+      }
 
-        updateCloudSyncUI(true);
-        return true;
+      firebaseUnsubscribe = docRef.onSnapshot(async (snapshot) => {
+        if (!snapshot.exists) return;
+        const data = snapshot.data();
+        isApplyingRemoteSnapshot = true;
+        try {
+          if (Array.isArray(data.medicines)) appState.medicines = data.medicines;
+          if (Array.isArray(data.customers)) appState.customers = data.customers;
+          if (Array.isArray(data.invoices)) appState.invoices = data.invoices;
+          await writeWorkspaceToIDB(appState.activeSession?.accountId || 'demo-shop-1', {
+            medicines: appState.medicines,
+            customers: appState.customers,
+            invoices: appState.invoices
+          });
+          renderActiveTab();
+        } finally {
+          isApplyingRemoteSnapshot = false;
+        }
+      });
+    }
+
+    async function tryAutoRestoreCloudSync() {
+      const savedCfg = localStorage.getItem(CLOUD_CONFIG_STORAGE_KEY);
+      const savedShopId = localStorage.getItem(CLOUD_SHOP_ID_KEY);
+      if (!savedCfg || !savedShopId) return;
+      try {
+        const cfgObj = JSON.parse(savedCfg);
+        await initFirebaseConnection(cfgObj, savedShopId, false);
+        renderActiveTab();
       } catch (err) {
-        console.error('Firebase init failed:', err);
-        updateCloudSyncUI(false, 'Cloud Config Error');
-        return false;
+        console.warn('Auto cloud sync skipped:', err.message);
       }
     }
 
     function openCloudSyncModal() {
       const modal = document.getElementById('cloudSyncModal');
-      const idInput = document.getElementById('cloudShopSyncIdInput');
-      const cfgArea = document.getElementById('firebaseConfigTextarea');
-
-      idInput.value = localStorage.getItem(CLOUD_SHOP_ID_KEY) || appState.cloudShopId || 'my-medical-shop';
-      const savedCfg = localStorage.getItem(CLOUD_CONFIG_STORAGE_KEY);
-      if (savedCfg) {
-        try {
-          cfgArea.value = JSON.stringify(JSON.parse(savedCfg), null, 2);
-        } catch (_) {
-          cfgArea.value = savedCfg;
-        }
+      document.getElementById('cloudShopIdInput').value = localStorage.getItem(CLOUD_SHOP_ID_KEY) || '';
+      document.getElementById('firebaseConfigTextarea').value = localStorage.getItem(CLOUD_CONFIG_STORAGE_KEY) || '';
+      const banner = document.getElementById('cloudSyncStatusBanner');
+      if (appState.cloudConnected) {
+        banner.className = 'p-3 rounded-xl text-xs bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
+        banner.textContent = `Connected live to Shop Sync ID "${appState.cloudShopId}". Changes sync automatically across PC & Phone.`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
       }
-      updateCloudSyncUI(appState.cloudConnected);
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       lucide.createIcons();
@@ -1325,281 +1702,56 @@
       modal.classList.remove('flex');
     }
 
-    async function saveCloudSyncConfig(event) {
-      event.preventDefault();
-      const rawSyncId = document.getElementById('cloudShopSyncIdInput').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
-      const rawCfgText = document.getElementById('firebaseConfigTextarea').value;
-
-      if (!rawSyncId) {
-        showToast('Please enter a valid Shop Sync ID');
-        return;
-      }
+    async function saveAndConnectFirebase(e) {
+      e.preventDefault();
+      const shopId = document.getElementById('cloudShopIdInput').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+      const rawCfg = document.getElementById('firebaseConfigTextarea').value;
+      const banner = document.getElementById('cloudSyncStatusBanner');
 
       try {
-        const parsedConfig = parseFirebaseConfigInput(rawCfgText);
-        localStorage.setItem(CLOUD_SHOP_ID_KEY, rawSyncId);
-        localStorage.setItem(CLOUD_CONFIG_STORAGE_KEY, JSON.stringify(parsedConfig));
-        appState.cloudShopId = rawSyncId;
-
-        const ok = await initFirebaseCloudSync();
-        if (ok) {
-          closeCloudSyncModal();
-          renderActiveTab();
-          showToast(`Connected live to cloud shop "${rawSyncId}"!`);
-        } else {
-          showToast('Saved config, but could not connect. Verify Firestore rules & Anonymous Auth.');
+        const parsedCfg = parseFirebaseConfigInput(rawCfg);
+        if (!parsedCfg.apiKey || !parsedCfg.projectId) {
+          throw new Error('Config must include apiKey and projectId.');
         }
+
+        banner.className = 'p-3 rounded-xl text-xs bg-sky-500/15 border border-sky-500/30 text-sky-300';
+        banner.textContent = 'Connecting to Firebase Cloud...';
+        banner.classList.remove('hidden');
+
+        await initFirebaseConnection(parsedCfg, shopId, true);
+        localStorage.setItem(CLOUD_CONFIG_STORAGE_KEY, JSON.stringify(parsedCfg));
+        localStorage.setItem(CLOUD_SHOP_ID_KEY, shopId);
+
+        renderActiveTab();
+        closeCloudSyncModal();
+        showToast(`Cloud Sync Live connected (${shopId})!`);
       } catch (err) {
-        showToast(`Invalid Firebase Config: ${err.message}`);
+        banner.className = 'p-3 rounded-xl text-xs bg-rose-500/15 border border-rose-500/30 text-rose-300';
+        banner.textContent = `Connection Error: ${err.message}`;
+        banner.classList.remove('hidden');
       }
     }
 
-    function disconnectCloudSync() {
+    function disconnectFirebaseCloud() {
       if (firebaseUnsubscribe) {
         firebaseUnsubscribe();
         firebaseUnsubscribe = null;
       }
       firebaseDb = null;
+      appState.cloudConnected = false;
+      appState.cloudShopId = '';
       localStorage.removeItem(CLOUD_CONFIG_STORAGE_KEY);
-      updateCloudSyncUI(false, 'Local Mode');
+      localStorage.removeItem(CLOUD_SHOP_ID_KEY);
+      updateCloudSyncHeaderUI();
       closeCloudSyncModal();
-      showToast('Disconnected cloud sync; switched to local IndexedDB');
+      showToast('Disconnected from Cloud — running in Local IndexedDB mode');
     }
 
     /**
-     * Open IndexedDB connection for high-capacity multi-thousand SKU storage
-     */
-    function openPharmacyIDB() {
-      return new Promise((resolve, reject) => {
-        if (!('indexedDB' in window)) {
-          reject(new Error('IndexedDB is not supported in this browser.'));
-          return;
-        }
-        const request = indexedDB.open(IDB_DB_NAME, 1);
-        request.onupgradeneeded = (event) => {
-          const db = event.target.result;
-          if (!db.objectStoreNames.contains(IDB_STORE_NAME)) {
-            db.createObjectStore(IDB_STORE_NAME, { keyPath: 'workspaceId' });
-          }
-        };
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-      });
-    }
-
-    async function readWorkspaceFromIDB(workspaceId) {
-      const db = await openPharmacyIDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(IDB_STORE_NAME, 'readonly');
-        const store = tx.objectStore(IDB_STORE_NAME);
-        const req = store.get(workspaceId);
-        req.onsuccess = () => resolve(req.result ? req.result.data : null);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function writeWorkspaceToIDB(workspaceId, data) {
-      const db = await openPharmacyIDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(IDB_STORE_NAME, 'readwrite');
-        const store = tx.objectStore(IDB_STORE_NAME);
-        const req = store.put({
-          workspaceId,
-          updatedAt: new Date().toISOString(),
-          data
-        });
-        req.onsuccess = () => resolve(true);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    /**
-     * Query StorageManager API to display real storage quota & persistence status
-     */
-    async function refreshStorageQuotaUI() {
-      try {
-        if (navigator.storage && navigator.storage.estimate) {
-          const est = await navigator.storage.estimate();
-          appState.storageStats.usedBytes = est.usage || 0;
-          appState.storageStats.quotaBytes = est.quota || 0;
-        }
-        if (navigator.storage && navigator.storage.persisted) {
-          appState.storageStats.persisted = await navigator.storage.persisted();
-        }
-      } catch (err) {
-        console.warn('Storage estimate unavailable:', err);
-      }
-
-      const usedMB = (appState.storageStats.usedBytes / (1024 * 1024)).toFixed(2);
-      const quotaMB = appState.storageStats.quotaBytes
-        ? Math.round(appState.storageStats.quotaBytes / (1024 * 1024))
-        : 0;
-      const pct = appState.storageStats.quotaBytes
-        ? Math.min(100, Math.max(1, ((appState.storageStats.usedBytes / appState.storageStats.quotaBytes) * 100))).toFixed(1)
-        : '1.0';
-
-      const textEl = document.getElementById('storageCapacityText');
-      const barEl = document.getElementById('storageMeterBar');
-      const pctEl = document.getElementById('storagePercentLabel');
-      const persistBtn = document.getElementById('persistStorageBtn');
-
-      if (textEl) {
-        textEl.textContent = quotaMB > 0
-          ? `${usedMB} MB used of ${quotaMB.toLocaleString('en-IN')} MB quota (~50,000+ SKUs ready)`
-          : `${usedMB} MB used locally (High-capacity IndexedDB active)`;
-      }
-      if (barEl) barEl.style.width = `${pct}%`;
-      if (pctEl) pctEl.textContent = `${pct}%`;
-      if (persistBtn) {
-        persistBtn.textContent = appState.storageStats.persisted ? '✓ Storage Protected' : 'Protect Storage';
-      }
-    }
-
-    async function requestPersistentStorage() {
-      try {
-        if (navigator.storage && navigator.storage.persist) {
-          const granted = await navigator.storage.persist();
-          appState.storageStats.persisted = granted;
-          await refreshStorageQuotaUI();
-          showToast(granted
-            ? 'Persistent storage granted: Browser will prioritize keeping shop data safe'
-            : 'Best-effort storage active; export JSON backups regularly too');
-        } else {
-          showToast('Persistent storage API not supported; use JSON backup for extra safety');
-        }
-      } catch (err) {
-        showToast('Could not change storage persistence setting');
-      }
-    }
-
-    function loadAccountsAndSession() {
-      try {
-        const rawAcc = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
-        appState.accounts = rawAcc ? JSON.parse(rawAcc) : getDefaultAccounts();
-        if (!Array.isArray(appState.accounts) || appState.accounts.length === 0) {
-          appState.accounts = getDefaultAccounts();
-        }
-        localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(appState.accounts));
-
-        const rawSess = localStorage.getItem(SESSION_STORAGE_KEY);
-        if (rawSess) {
-          appState.activeSession = JSON.parse(rawSess);
-        } else {
-          const demo = appState.accounts[0];
-          appState.activeSession = {
-            accountId: demo.id,
-            shopName: demo.shopName,
-            role: demo.role,
-            email: demo.email,
-            isDemo: true
-          };
-          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(appState.activeSession));
-        }
-      } catch (e) {
-        appState.accounts = getDefaultAccounts();
-        appState.activeSession = {
-          accountId: 'demo-shop-1',
-          shopName: 'Demo Medical Store',
-          role: 'Owner / Pharmacist',
-          email: 'demo@pharmadesk.local',
-          isDemo: true
-        };
-      }
-      updateAccountHeaderUI();
-    }
-
-    function updateAccountHeaderUI() {
-      const shopNameEl = document.getElementById('headerShopName');
-      const roleEl = document.getElementById('headerAccountRole');
-      const modalShopEl = document.getElementById('modalActiveShop');
-      const modalUserEl = document.getElementById('modalActiveUser');
-
-      const session = appState.activeSession || { shopName: 'Demo Medical Store', role: 'Offline', email: '' };
-      if (shopNameEl) shopNameEl.textContent = session.shopName;
-      if (roleEl) roleEl.textContent = session.isDemo ? 'Demo' : session.role;
-      if (modalShopEl) modalShopEl.textContent = session.shopName;
-      if (modalUserEl) modalUserEl.textContent = session.email ? `(${session.email})` : '';
-    }
-
-    /**
-     * Load workspace data from IndexedDB (migrating legacy localStorage if present)
-     */
-    async function loadAppState() {
-      loadAccountsAndSession();
-      const workspaceId = appState.activeSession?.accountId || 'demo-shop-1';
-
-      try {
-        let idbData = await readWorkspaceFromIDB(workspaceId);
-
-        // Migrate legacy localStorage data if present for demo/first load
-        if (!idbData) {
-          const legacyRaw = localStorage.getItem(STORAGE_KEY);
-          if (legacyRaw) {
-            const parsed = JSON.parse(legacyRaw);
-            idbData = {
-              medicines: Array.isArray(parsed.medicines) ? parsed.medicines : getDefaultMedicines(),
-              customers: Array.isArray(parsed.customers) ? parsed.customers : getDefaultCustomers()
-            };
-            await writeWorkspaceToIDB(workspaceId, idbData);
-          }
-        }
-
-        if (idbData) {
-          appState.medicines = Array.isArray(idbData.medicines) ? idbData.medicines : getDefaultMedicines();
-          appState.customers = Array.isArray(idbData.customers) ? idbData.customers : getDefaultCustomers();
-        } else {
-          appState.medicines = getDefaultMedicines();
-          appState.customers = getDefaultCustomers();
-          await saveAppState();
-        }
-      } catch (e) {
-        console.error('Failed to load workspace from IndexedDB:', e);
-        appState.medicines = getDefaultMedicines();
-        appState.customers = getDefaultCustomers();
-      }
-
-      await refreshStorageQuotaUI();
-    }
-
-    async function saveAppState() {
-      const workspaceId = appState.activeSession?.accountId || 'demo-shop-1';
-      const payload = {
-        medicines: appState.medicines,
-        customers: appState.customers
-      };
-
-      try {
-        await writeWorkspaceToIDB(workspaceId, payload);
-        // Push update to Firebase Firestore if Cloud Sync is connected
-        if (firebaseDb && appState.cloudConnected && !isApplyingRemoteSnapshot) {
-          firebaseDb.collection('pharmadesk_shops').doc(appState.cloudShopId).set({
-            shopName: appState.activeSession?.shopName || appState.cloudShopId,
-            medicines: appState.medicines,
-            customers: appState.customers,
-            updatedAt: new Date().toISOString()
-          }, { merge: true }).catch(err => {
-            console.error('Cloud push failed (saved locally in IndexedDB):', err);
-          });
-        }
-        // Keep lightweight mirror for demo shop compatibility when small
-        if (workspaceId === 'demo-shop-1' && appState.medicines.length <= 60) {
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-          } catch (_) {
-            // Ignore quota errors on mirror; IndexedDB is primary
-          }
-        }
-        await refreshStorageQuotaUI();
-      } catch (e) {
-        console.error('Failed to save workspace to IndexedDB:', e);
-      }
-    }
-
-    /**
-     * Authentication & Shop Account Modal Handlers
+     * Login / Signup / Workspace Switcher
      */
     function openAuthModal(mode = 'login') {
-      setAuthMode(mode);
+      switchAuthMode(mode);
       renderSavedAccountsList();
       const modal = document.getElementById('authModal');
       modal.classList.remove('hidden');
@@ -1613,52 +1765,46 @@
       modal.classList.remove('flex');
     }
 
-    function setAuthMode(mode) {
-      appState.authMode = mode;
-      const loginBtn = document.getElementById('authModeLoginBtn');
-      const signupBtn = document.getElementById('authModeSignupBtn');
+    function switchAuthMode(mode) {
       const loginForm = document.getElementById('loginForm');
       const signupForm = document.getElementById('signupForm');
+      const tabLogin = document.getElementById('authTabLogin');
+      const tabSignup = document.getElementById('authTabSignup');
 
       if (mode === 'login') {
-        loginBtn.className = 'py-2 rounded-lg font-bold bg-emerald-500 text-bgDeep';
-        signupBtn.className = 'py-2 rounded-lg font-medium text-slate-400 hover:text-white';
         loginForm.classList.remove('hidden');
         signupForm.classList.add('hidden');
+        tabLogin.className = 'py-2 rounded-lg font-bold bg-emerald-500 text-bgDeep';
+        tabSignup.className = 'py-2 rounded-lg font-medium text-slate-400 hover:text-white';
       } else {
-        signupBtn.className = 'py-2 rounded-lg font-bold bg-sky-500 text-bgDeep';
-        loginBtn.className = 'py-2 rounded-lg font-medium text-slate-400 hover:text-white';
-        signupForm.classList.remove('hidden');
         loginForm.classList.add('hidden');
+        signupForm.classList.remove('hidden');
+        tabSignup.className = 'py-2 rounded-lg font-bold bg-emerald-500 text-bgDeep';
+        tabLogin.className = 'py-2 rounded-lg font-medium text-slate-400 hover:text-white';
       }
     }
 
     function renderSavedAccountsList() {
-      const listEl = document.getElementById('savedAccountsList');
-      if (!listEl) return;
-      listEl.innerHTML = '';
-
-      appState.accounts.forEach(acc => {
+      const list = document.getElementById('savedAccountsList');
+      if (!list) return;
+      list.innerHTML = appState.accounts.map(acc => {
         const isCurrent = appState.activeSession?.accountId === acc.id;
-        const row = document.createElement('div');
-        row.className = `flex items-center justify-between px-3 py-2 rounded-xl border ${
-          isCurrent ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-bgDeep border-borderSubtle'
-        }`;
-        row.innerHTML = `
-          <div class="min-w-0 pr-2">
-            <div class="font-semibold text-white truncate">${acc.shopName} ${isCurrent ? '<span class="text-[10px] text-emerald-400 ml-1">(Active)</span>' : ''}</div>
-            <div class="text-[11px] text-slate-400 truncate">${acc.role} • ${acc.email} • 📞 ${acc.phone}</div>
+        return `
+          <div class="flex items-center justify-between gap-2 bg-bgDeep px-3 py-2 rounded-xl border ${isCurrent ? 'border-emerald-500/40' : 'border-borderSubtle'}">
+            <div class="min-w-0">
+              <div class="font-bold text-white truncate">${acc.shopName}</div>
+              <div class="text-[11px] text-slate-400 truncate">${acc.email} • ${acc.role}</div>
+            </div>
+            <button
+              type="button"
+              onclick="switchToAccount('${acc.id}')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${isCurrent ? 'bg-emerald-500/20 text-emerald-300' : 'bg-surface hover:bg-surfaceHover text-slate-200 border border-borderSubtle'}"
+            >
+              ${isCurrent ? 'Active' : 'Switch'}
+            </button>
           </div>
-          <button
-            type="button"
-            onclick="switchToAccount('${acc.id}')"
-            class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500 hover:text-bgDeep text-slate-200 font-semibold text-[11px] transition-colors shrink-0"
-          >
-            ${isCurrent ? 'Reloaded' : 'Switch'}
-          </button>
         `;
-        listEl.appendChild(row);
-      });
+      }).join('');
     }
 
     async function switchToAccount(accountId) {
@@ -1667,58 +1813,39 @@
       appState.activeSession = {
         accountId: acc.id,
         shopName: acc.shopName,
-        role: acc.role,
-        email: acc.email,
-        isDemo: !!acc.isDemo
+        role: acc.role
       };
-      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(appState.activeSession));
+      saveAccountsAndSession();
       await loadAppState();
-      closeAuthModal();
       renderActiveTab();
+      closeAuthModal();
       showToast(`Switched workspace to ${acc.shopName}`);
     }
 
-    async function switchToQuickDemoSession() {
-      await switchToAccount('demo-shop-1');
-    }
-
-    async function handleLoginSubmit(event) {
-      event.preventDefault();
-      const identifier = document.getElementById('loginIdentifier').value.trim().toLowerCase();
-      const password = document.getElementById('loginPassword').value;
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('loginIdentifierInput').value.trim().toLowerCase();
+      const password = document.getElementById('loginPasswordInput').value;
       const hash = simpleHash(password);
 
-      const matched = appState.accounts.find(a =>
-        (a.email.toLowerCase() === identifier || a.phone.toLowerCase() === identifier) &&
-        a.passwordHash === hash
+      const found = appState.accounts.find(
+        acc => (acc.email.toLowerCase() === identifier || acc.phone === identifier) && acc.passwordHash === hash
       );
-
-      if (!matched) {
-        showToast('Invalid email/phone or password. Check credentials or sign up a new shop.');
+      if (!found) {
+        showToast('Invalid email/mobile or password');
         return;
       }
-
-      await switchToAccount(matched.id);
+      await switchToAccount(found.id);
     }
 
-    async function handleSignupSubmit(event) {
-      event.preventDefault();
-      const shopName = document.getElementById('signupShopName').value.trim();
-      const role = document.getElementById('signupRole').value;
-      const email = document.getElementById('signupEmail').value.trim();
-      const phone = document.getElementById('signupPhone').value.trim();
-      const password = document.getElementById('signupPassword').value;
-      const license = document.getElementById('signupLicense').value.trim();
-
-      const exists = appState.accounts.some(a =>
-        a.email.toLowerCase() === email.toLowerCase() || a.phone === phone
-      );
-      if (exists) {
-        showToast('An account with this email or mobile number already exists. Please log in.');
-        setAuthMode('login');
-        document.getElementById('loginIdentifier').value = email;
-        return;
-      }
+    async function handleSignupSubmit(e) {
+      e.preventDefault();
+      const shopName = document.getElementById('signupShopNameInput').value.trim();
+      const role = document.getElementById('signupRoleInput').value;
+      const phone = document.getElementById('signupPhoneInput').value.trim();
+      const email = document.getElementById('signupEmailInput').value.trim().toLowerCase();
+      const password = document.getElementById('signupPasswordInput').value;
+      const license = document.getElementById('signupLicenseInput').value.trim();
 
       const newAcc = {
         id: 'shop-' + Date.now(),
@@ -1731,101 +1858,53 @@
         isDemo: false
       };
 
-      appState.accounts.unshift(newAcc);
-      localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(appState.accounts));
-
+      appState.accounts.push(newAcc);
       appState.activeSession = {
         accountId: newAcc.id,
         shopName: newAcc.shopName,
-        role: newAcc.role,
-        email: newAcc.email,
-        isDemo: false
+        role: newAcc.role
       };
-      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(appState.activeSession));
+      saveAccountsAndSession();
 
-      // Seed starter inventory & customers for the new shop workspace
       appState.medicines = getDefaultMedicines();
       appState.customers = getDefaultCustomers();
+      appState.invoices = [];
+      appState.billingCart = [];
       await saveAppState();
 
+      renderActiveTab();
       closeAuthModal();
-      updateAccountHeaderUI();
-      renderActiveTab();
-      showToast(`Welcome, ${shopName}! Shop workspace created.`);
+      showToast(`Created workspace for ${shopName}!`);
     }
 
     /**
-     * Full JSON Backup & Restore + Large Catalog Seeder
+     * Formatting & Date Utilities
      */
-    function exportFullBackupJSON() {
-      toggleDataMenu();
-      const backupObj = {
-        app: 'PharmaDesk Pro',
-        version: '2.0',
-        exportedAt: new Date().toISOString(),
-        session: appState.activeSession,
-        medicines: appState.medicines,
-        customers: appState.customers
-      };
-      const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `pharmadesk_full_backup_${getRelativeDateISO(0)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Full JSON backup downloaded');
+    function formatINR(amount) {
+      const num = Number(amount) || 0;
+      return '₹' + num.toLocaleString('en-IN', { minimumFractionDigits: num % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
     }
 
-    function triggerRestoreJSON() {
-      toggleDataMenu();
-      const input = document.getElementById('restoreJsonInput');
-      if (input) {
-        input.value = '';
-        input.click();
-      }
+    function getDaysUntilExpiry(expiryISO) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const exp = new Date(expiryISO);
+      exp.setHours(0, 0, 0, 0);
+      return Math.round((exp - today) / (1000 * 60 * 60 * 24));
     }
 
-    function handleRestoreJSONFile(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!Array.isArray(parsed.medicines) || !Array.isArray(parsed.customers)) {
-            showToast('Invalid backup file format: missing medicines or customers');
-            return;
-          }
-          appState.medicines = parsed.medicines;
-          appState.customers = parsed.customers;
-          await saveAppState();
-          renderActiveTab();
-          showToast(`Restored ${appState.medicines.length} batches & ${appState.customers.length} Udhar accounts`);
-        } catch (err) {
-          showToast('Could not read JSON backup file');
-        }
-      };
-      reader.readAsText(file);
+    function getCustomerBalance(customer) {
+      return (customer.transactions || []).reduce((bal, tx) => {
+        return tx.type === 'credit' ? bal + Number(tx.amount) : bal - Number(tx.amount);
+      }, 0);
     }
 
-    async function seedLargeCatalogSample() {
-      toggleDataMenu();
-      appState.medicines = getLargePharmacySampleMedicines();
-      await saveAppState();
-      renderActiveTab();
-      showToast(`Loaded ${appState.medicines.length} medicine batches for large-pharmacy testing`);
-    }
-
-    /**
-     * Toast Feedback Helper
-     */
     let toastTimer;
-    function showToast(message) {
+    function showToast(msg) {
       const toast = document.getElementById('toast');
-      document.getElementById('toastMsg').textContent = message;
+      const msgEl = document.getElementById('toastMsg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
       toast.classList.remove('translate-y-24', 'opacity-0');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
@@ -1833,61 +1912,61 @@
       }, 2600);
     }
 
-    /**
-     * Utility: Format INR currency cleanly
-     */
-    function formatINR(num) {
-      return '₹' + Number(num || 0).toLocaleString('en-IN', {
-        minimumFractionDigits: num % 1 === 0 ? 0 : 2,
-        maximumFractionDigits: 2
-      });
+    function copyTextToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(successMsg);
     }
 
     /**
-     * Utility: Calculate days until expiry from today
-     */
-    function getDaysUntilExpiry(expiryStr) {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const exp = new Date(expiryStr + 'T00:00:00');
-      const diffMs = exp - today;
-      return Math.round(diffMs / (1000 * 60 * 60 * 24));
-    }
-
-    /**
-     * Utility: Calculate customer's current pending Udhar balance
-     */
-    function getCustomerBalance(customer) {
-      return customer.transactions.reduce((acc, tx) => {
-        return tx.type === 'credit' ? acc + Number(tx.amount) : acc - Number(tx.amount);
-      }, 0);
-    }
-
-    /**
-     * Switch between the 4 primary tabs
+     * Navigation & Dropdown Controls
      */
     function switchTab(tabKey) {
       appState.activeTab = tabKey;
 
-      // Update Tab Buttons
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(`panel-${tabKey}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.className = 'tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-surface border border-borderSubtle text-slate-300 hover:bg-surfaceHover transition-all';
       });
       const activeBtn = document.getElementById(`tab-btn-${tabKey}`);
       if (activeBtn) {
-        activeBtn.className = 'tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-bgDeep shadow-lg shadow-emerald-500/15 transition-all';
+        activeBtn.className = 'tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-bgDeep transition-all';
       }
-
-      // Show active panel
-      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
-      const activePanel = document.getElementById(`panel-${tabKey}`);
-      if (activePanel) activePanel.classList.remove('hidden');
 
       renderActiveTab();
     }
 
+    function toggleDataMenu() {
+      const dd = document.getElementById('dataMenuDropdown');
+      if (dd) dd.classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('dataMenuDropdown');
+      const btn = document.getElementById('dataMenuBtn');
+      if (dd && btn && !dd.contains(e.target) && !btn.contains(e.target)) {
+        dd.classList.add('hidden');
+      }
+    });
+
     function renderActiveTab() {
       updateKPIsAndBadges();
+      if (appState.activeTab === 'billing') renderBillingPanel();
       if (appState.activeTab === 'salt') renderSaltSearch();
       if (appState.activeTab === 'expiry') renderExpiryRadar();
       if (appState.activeTab === 'lowstock') renderLowStock();
@@ -1904,46 +1983,457 @@
         if (el) el.textContent = text;
       };
 
-      // 1. Udhar KPIs
+      setElText('badge-tab-billing', appState.invoices.length);
+
       let totalUdhar = 0;
-      let pendingCustomersCount = 0;
+      let pendingCustomers = 0;
       appState.customers.forEach(c => {
         const bal = getCustomerBalance(c);
         if (bal > 0) {
           totalUdhar += bal;
-          pendingCustomersCount++;
+          pendingCustomers++;
         }
       });
       setElText('kpiUdharTotal', formatINR(totalUdhar));
-      setElText('kpiUdharCount', `${pendingCustomersCount} customer${pendingCustomersCount === 1 ? '' : 's'}`);
-      setElText('badge-tab-udhar', pendingCustomersCount);
+      setElText('kpiUdharCount', `${pendingCustomers} customer${pendingCustomers === 1 ? '' : 's'} pending`);
+      setElText('badge-tab-udhar', pendingCustomers);
 
-      // 2. Expiry KPIs (<= 60 days or expired)
-      let criticalExpiryCount = 0;
+      let expiryAlertCount = 0;
       let expiryRiskValue = 0;
+      let lowStockCount = 0;
+      let totalMrpValuation = 0;
+
       appState.medicines.forEach(m => {
         const days = getDaysUntilExpiry(m.expiry);
         if (days <= 60 && m.strips > 0) {
-          criticalExpiryCount++;
-          expiryRiskValue += m.strips * m.ptr;
+          expiryAlertCount++;
+          expiryRiskValue += m.strips * Number(m.ptr || 0);
         }
+        if (m.strips <= m.reorder) {
+          lowStockCount++;
+        }
+        totalMrpValuation += m.strips * Number(m.mrp || 0);
       });
-      setElText('kpiExpiryCount', criticalExpiryCount);
-      setElText('kpiExpiryValue', `${formatINR(expiryRiskValue)} at risk`);
-      setElText('badge-tab-expiry', criticalExpiryCount);
 
-      // 3. Low Stock KPIs
-      const lowStockItems = appState.medicines.filter(m => m.strips <= m.reorder);
-      setElText('kpiLowStockCount', lowStockItems.length);
-      setElText('badge-tab-lowstock', lowStockItems.length);
+      setElText('kpiExpiryCount', `${expiryAlertCount} batch${expiryAlertCount === 1 ? '' : 'es'}`);
+      setElText('kpiExpiryValue', `${formatINR(expiryRiskValue)} PTR at risk`);
+      setElText('badge-tab-expiry', expiryAlertCount);
 
-      // 4. Total Stock Valuation (MRP)
-      let totalMrpValuation = 0;
-      appState.medicines.forEach(m => {
-        totalMrpValuation += m.strips * m.mrp;
-      });
+      setElText('kpiLowStockCount', `${lowStockCount} item${lowStockCount === 1 ? '' : 's'}`);
+      setElText('badge-tab-lowstock', lowStockCount);
+
       setElText('kpiTotalValue', formatINR(totalMrpValuation));
       setElText('kpiTotalSkus', `${appState.medicines.length} batches`);
+    }
+
+    /**
+     * =========================================================================
+     * TAB 0: COUNTER POS BILLING & RETAIL INVOICE ENGINE
+     * =========================================================================
+     */
+    function renderBillingPanel() {
+      const nextNum = 1001 + appState.invoices.length;
+      const numEl = document.getElementById('nextInvoiceNumberLabel');
+      if (numEl) numEl.textContent = `INV-${nextNum}`;
+
+      const udharSel = document.getElementById('billUdharCustomerId');
+      if (udharSel) {
+        udharSel.innerHTML = appState.customers.length
+          ? appState.customers.map(c => `<option value="${c.id}">${c.name} (${c.phone}) — Bal: ${formatINR(getCustomerBalance(c))}</option>`).join('')
+          : `<option value="">No Khata customers yet (Add in Udhar tab first)</option>`;
+      }
+
+      renderBillingMedPicker();
+      renderBillingCart();
+      renderInvoiceHistory();
+    }
+
+    function toggleBillUdharCustomerSelect() {
+      const mode = document.getElementById('billPaymentMode').value;
+      const box = document.getElementById('billUdharCustomerBox');
+      if (box) box.classList.toggle('hidden', mode !== 'Udhar');
+    }
+
+    function renderBillingMedPicker() {
+      const query = (document.getElementById('billingMedSearchInput')?.value || '').trim().toLowerCase();
+      const listEl = document.getElementById('billingMedPickerList');
+      if (!listEl) return;
+
+      const available = appState.medicines.filter(m => {
+        if (!query) return true;
+        return (
+          m.brand.toLowerCase().includes(query) ||
+          m.salt.toLowerCase().includes(query) ||
+          m.batch.toLowerCase().includes(query) ||
+          m.rack.toLowerCase().includes(query)
+        );
+      });
+
+      if (available.length === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No medicines match "${query}".</div>`;
+        return;
+      }
+
+      listEl.innerHTML = available.slice(0, 40).map(med => {
+        const days = getDaysUntilExpiry(med.expiry);
+        const isExpired = days < 0;
+        const outOfStock = med.strips <= 0;
+        const disabled = isExpired || outOfStock;
+
+        return `
+          <div class="p-3 flex items-center justify-between gap-3 hover:bg-surfaceHover/50 transition-colors">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-white text-xs">${med.brand}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 font-mono">${med.batch}</span>
+                <span class="text-[10px] text-slate-400">${med.rack}</span>
+                ${isExpired ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">EXPIRED</span>' : ''}
+              </div>
+              <div class="text-[11px] text-slate-400 truncate mt-0.5">${med.salt} • Exp: ${med.expiry} • Stock: <strong class="${outOfStock ? 'text-rose-400' : 'text-emerald-400'}">${med.strips} strips</strong></div>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="text-xs font-bold text-white">${formatINR(med.mrp)}</span>
+              <button
+                type="button"
+                ${disabled ? 'disabled' : ''}
+                onclick="addMedicineToBill('${med.id}')"
+                class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+                  disabled
+                    ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                    : 'bg-sky-500/15 hover:bg-sky-500 text-sky-300 hover:text-bgDeep border border-sky-500/30'
+                }"
+              >
+                ${isExpired ? 'Expired' : outOfStock ? 'Out' : '+ Add'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addMedicineToBill(medId) {
+      const med = appState.medicines.find(m => m.id === medId);
+      if (!med || med.strips <= 0) return;
+
+      const existing = appState.billingCart.find(item => item.medId === medId);
+      if (existing) {
+        if (existing.qty >= med.strips) {
+          showToast(`Only ${med.strips} strips of ${med.brand} available in batch ${med.batch}`);
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        appState.billingCart.push({
+          medId: med.id,
+          brand: med.brand,
+          salt: med.salt,
+          batch: med.batch,
+          expiry: med.expiry,
+          pack: med.pack,
+          mrp: Number(med.mrp),
+          qty: 1
+        });
+      }
+      renderBillingCart();
+    }
+
+    function updateBillingCartQty(medId, delta) {
+      const idx = appState.billingCart.findIndex(item => item.medId === medId);
+      if (idx === -1) return;
+      const med = appState.medicines.find(m => m.id === medId);
+      const maxStrips = med ? med.strips : 999;
+
+      const nextQty = appState.billingCart[idx].qty + delta;
+      if (nextQty <= 0) {
+        appState.billingCart.splice(idx, 1);
+      } else if (nextQty > maxStrips) {
+        showToast(`Maximum available stock is ${maxStrips} strips`);
+        return;
+      } else {
+        appState.billingCart[idx].qty = nextQty;
+      }
+      renderBillingCart();
+    }
+
+    function clearBillingCart() {
+      appState.billingCart = [];
+      renderBillingCart();
+    }
+
+    function calculateBillingTotals() {
+      const subtotal = appState.billingCart.reduce((sum, item) => sum + (item.mrp * item.qty), 0);
+      const discountPct = Math.min(100, Math.max(0, parseFloat(document.getElementById('billDiscountPct')?.value) || 0));
+      const discountAmt = (subtotal * discountPct) / 100;
+      const afterDiscount = Math.max(0, subtotal - discountAmt);
+
+      const gstMode = document.getElementById('billGstMode')?.value || 'inclusive';
+      let gstRate = 0;
+      if (gstMode === 'extra12') gstRate = 12;
+      if (gstMode === 'extra5') gstRate = 5;
+
+      const gstAmt = (afterDiscount * gstRate) / 100;
+      const grandTotal = Number((afterDiscount + gstAmt).toFixed(2));
+
+      return {
+        subtotal: Number(subtotal.toFixed(2)),
+        discountPct,
+        discountAmt: Number(discountAmt.toFixed(2)),
+        gstMode,
+        gstRate,
+        gstAmt: Number(gstAmt.toFixed(2)),
+        grandTotal
+      };
+    }
+
+    function renderBillingCart() {
+      const container = document.getElementById('billingCartItems');
+      if (!container) return;
+
+      if (appState.billingCart.length === 0) {
+        container.innerHTML = `<div class="py-6 text-center text-xs text-slate-500">Cart is empty. Click "+ Add" on any medicine on the left.</div>`;
+      } else {
+        container.innerHTML = appState.billingCart.map(item => `
+          <div class="flex items-center justify-between gap-2 bg-bgDeep px-3 py-2 rounded-xl border border-borderSubtle/70 text-xs">
+            <div class="min-w-0 pr-1">
+              <div class="font-bold text-white truncate">${item.brand}</div>
+              <div class="text-[10px] text-slate-400">Batch: ${item.batch} • Exp: ${item.expiry} • ${formatINR(item.mrp)}/strip</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="updateBillingCartQty('${item.medId}', -1)" class="w-6 h-6 rounded bg-slate-800 hover:bg-rose-500/20 text-slate-200 flex items-center justify-center">-</button>
+              <span class="w-6 text-center font-bold text-white">${item.qty}</span>
+              <button type="button" onclick="updateBillingCartQty('${item.medId}', 1)" class="w-6 h-6 rounded bg-slate-800 hover:bg-emerald-500/20 text-slate-200 flex items-center justify-center">+</button>
+              <span class="w-16 text-right font-bold text-sky-300">${formatINR(item.mrp * item.qty)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const totals = calculateBillingTotals();
+      document.getElementById('billSubtotalText').textContent = formatINR(totals.subtotal);
+      document.getElementById('billDiscountText').textContent = `- ${formatINR(totals.discountAmt)}`;
+      document.getElementById('billGstText').textContent = totals.gstRate > 0 ? `+ ${formatINR(totals.gstAmt)} (${totals.gstRate}%)` : 'MRP Incl.';
+      document.getElementById('billGrandTotalText').textContent = formatINR(totals.grandTotal);
+    }
+
+    async function finalizeAndGenerateInvoice() {
+      if (appState.billingCart.length === 0) {
+        showToast('Add at least one medicine to generate an invoice');
+        return;
+      }
+
+      const paymentMode = document.getElementById('billPaymentMode').value;
+      let customerName = document.getElementById('billCustomerName').value.trim() || 'Walk-in Customer';
+      let customerPhone = document.getElementById('billCustomerPhone').value.trim();
+      const doctorName = document.getElementById('billDoctorName').value.trim();
+
+      let linkedUdharCust = null;
+      if (paymentMode === 'Udhar') {
+        const custId = document.getElementById('billUdharCustomerId').value;
+        linkedUdharCust = appState.customers.find(c => c.id === custId);
+        if (!linkedUdharCust) {
+          showToast('Please select a valid Khata customer for Udhar billing');
+          return;
+        }
+        customerName = linkedUdharCust.name;
+        customerPhone = customerPhone || linkedUdharCust.phone;
+      }
+
+      const totals = calculateBillingTotals();
+      const invoiceNumber = `INV-${1001 + appState.invoices.length}`;
+      const shopAccount = appState.accounts.find(a => a.id === appState.activeSession?.accountId) || appState.accounts[0];
+
+      appState.billingCart.forEach(cartItem => {
+        const med = appState.medicines.find(m => m.id === cartItem.medId);
+        if (med) {
+          med.strips = Math.max(0, med.strips - cartItem.qty);
+        }
+      });
+
+      const invoiceRecord = {
+        id: 'inv-' + Date.now(),
+        invoiceNumber,
+        date: getRelativeDateISO(0),
+        timestamp: new Date().toLocaleString('en-IN'),
+        shopName: shopAccount?.shopName || 'Medical Store',
+        shopLicense: shopAccount?.license || '',
+        shopPhone: shopAccount?.phone || '',
+        customerName,
+        customerPhone,
+        doctorName,
+        paymentMode,
+        items: JSON.parse(JSON.stringify(appState.billingCart)),
+        ...totals
+      };
+
+      if (linkedUdharCust) {
+        const itemSummary = invoiceRecord.items.map(i => `${i.brand} x${i.qty}`).join(', ');
+        linkedUdharCust.transactions.push({
+          id: 'tx-' + Date.now(),
+          date: getRelativeDateISO(0),
+          type: 'credit',
+          amount: totals.grandTotal,
+          note: `Bill ${invoiceNumber}: ${itemSummary}`
+        });
+      }
+
+      appState.invoices.unshift(invoiceRecord);
+      appState.billingCart = [];
+      document.getElementById('billCustomerName').value = '';
+      document.getElementById('billCustomerPhone').value = '';
+      document.getElementById('billDoctorName').value = '';
+      document.getElementById('billDiscountPct').value = '0';
+
+      await saveAppState();
+      renderActiveTab();
+      openInvoiceReceiptModal(invoiceRecord.id);
+      showToast(`Invoice ${invoiceNumber} generated & stock updated!`);
+    }
+
+    function renderInvoiceHistory() {
+      const listEl = document.getElementById('invoiceHistoryList');
+      const countEl = document.getElementById('invoiceHistoryCountLabel');
+      if (!listEl) return;
+
+      if (countEl) countEl.textContent = `${appState.invoices.length} invoice${appState.invoices.length === 1 ? '' : 's'}`;
+
+      if (appState.invoices.length === 0) {
+        listEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-500">No invoices generated yet. Create your first bill on the right!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = appState.invoices.map(inv => `
+        <div class="flex items-center justify-between gap-3 bg-bgDeep px-3.5 py-2.5 rounded-xl border border-borderSubtle text-xs">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-mono font-bold text-sky-400">${inv.invoiceNumber}</span>
+              <span class="font-bold text-white truncate">${inv.customerName}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                inv.paymentMode === 'Udhar' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/15 text-emerald-300'
+              }">${inv.paymentMode}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${inv.timestamp} • ${inv.items.length} item(s)</div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="font-extrabold text-white">${formatINR(inv.grandTotal)}</span>
+            <button
+              type="button"
+              onclick="openInvoiceReceiptModal('${inv.id}')"
+              class="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-surfaceHover border border-borderSubtle text-slate-200 font-semibold"
+            >
+              View / Print
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openInvoiceReceiptModal(invoiceId) {
+      const inv = appState.invoices.find(i => i.id === invoiceId);
+      if (!inv) return;
+      appState.activeInvoiceReceipt = inv;
+
+      const area = document.getElementById('printableInvoiceArea');
+      area.innerHTML = `
+        <div class="flex justify-between items-start border-b-2 border-slate-800 pb-3">
+          <div>
+            <h2 class="text-lg font-extrabold uppercase tracking-wide text-slate-900">${inv.shopName}</h2>
+            ${inv.shopLicense ? `<div class="text-[11px] text-slate-600 font-medium">${inv.shopLicense}</div>` : ''}
+            ${inv.shopPhone ? `<div class="text-[11px] text-slate-600">Phone: ${inv.shopPhone}</div>` : ''}
+          </div>
+          <div class="text-right">
+            <div class="text-sm font-extrabold text-slate-900">TAX / RETAIL INVOICE</div>
+            <div class="font-mono font-bold text-slate-800">${inv.invoiceNumber}</div>
+            <div class="text-[11px] text-slate-600">${inv.timestamp}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 bg-slate-100 p-3 rounded-lg text-[11px]">
+          <div>
+            <div><span class="text-slate-500">Patient / Customer:</span> <strong>${inv.customerName}</strong></div>
+            ${inv.customerPhone ? `<div><span class="text-slate-500">Mobile:</span> ${inv.customerPhone}</div>` : ''}
+          </div>
+          <div class="text-right">
+            <div><span class="text-slate-500">Payment Mode:</span> <strong>${inv.paymentMode}</strong></div>
+            ${inv.doctorName ? `<div><span class="text-slate-500">Prescribed By:</span> Dr. ${inv.doctorName}</div>` : ''}
+          </div>
+        </div>
+
+        <table class="w-full text-left border-collapse text-[11px]">
+          <thead>
+            <tr class="border-b border-slate-400 text-slate-700 uppercase">
+              <th class="py-2">#</th>
+              <th class="py-2">Medicine & Salt</th>
+              <th class="py-2">Batch</th>
+              <th class="py-2">Exp</th>
+              <th class="py-2 text-center">Strips</th>
+              <th class="py-2 text-right">MRP</th>
+              <th class="py-2 text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${inv.items.map((item, idx) => `
+              <tr>
+                <td class="py-2">${idx + 1}</td>
+                <td class="py-2">
+                  <div class="font-bold text-slate-900">${item.brand}</div>
+                  <div class="text-[10px] text-slate-500">${item.salt}</div>
+                </td>
+                <td class="py-2 font-mono">${item.batch}</td>
+                <td class="py-2">${item.expiry}</td>
+                <td class="py-2 text-center font-bold">${item.qty}</td>
+                <td class="py-2 text-right">${formatINR(item.mrp)}</td>
+                <td class="py-2 text-right font-bold">${formatINR(item.mrp * item.qty)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+
+        <div class="border-t-2 border-slate-800 pt-3 flex justify-end">
+          <div class="w-56 space-y-1 text-[11px]">
+            <div class="flex justify-between"><span>Subtotal:</span><span>${formatINR(inv.subtotal)}</span></div>
+            ${inv.discountAmt > 0 ? `<div class="flex justify-between text-emerald-700"><span>Discount (${inv.discountPct}%):</span><span>- ${formatINR(inv.discountAmt)}</span></div>` : ''}
+            ${inv.gstAmt > 0 ? `<div class="flex justify-between"><span>GST (${inv.gstRate}%):</span><span>+ ${formatINR(inv.gstAmt)}</span></div>` : ''}
+            <div class="flex justify-between text-sm font-extrabold border-t border-slate-400 pt-1.5 text-slate-900">
+              <span>NET PAYABLE:</span>
+              <span>${formatINR(inv.grandTotal)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center text-[10px] text-slate-500 pt-3 border-t border-dashed border-slate-300">
+          Get Well Soon! • Medicines once sold will not be taken back without original bill.
+        </div>
+      `;
+
+      const modal = document.getElementById('invoiceReceiptModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeInvoiceReceiptModal() {
+      const modal = document.getElementById('invoiceReceiptModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyInvoiceWhatsApp() {
+      const inv = appState.activeInvoiceReceipt;
+      if (!inv) return;
+      const lines = [
+        `*${inv.shopName}* — Retail Invoice`,
+        `Bill No: *${inv.invoiceNumber}* | Date: ${inv.date}`,
+        `Customer: *${inv.customerName}* (${inv.paymentMode})`,
+        `--------------------------------`,
+        ...inv.items.map((it, idx) => `${idx + 1}. ${it.brand} (Batch ${it.batch}) x${it.qty} = *${formatINR(it.mrp * it.qty)}*`),
+        `--------------------------------`,
+        inv.discountAmt > 0 ? `Discount: -${formatINR(inv.discountAmt)}` : null,
+        `*Grand Total: ${formatINR(inv.grandTotal)}*`,
+        `Thank you for visiting ${inv.shopName}!`
+      ].filter(Boolean);
+
+      copyTextToClipboard(lines.join('\n'), `Copied WhatsApp receipt for ${inv.invoiceNumber}`);
     }
 
     /**
@@ -1953,178 +2443,126 @@
      */
     function quickSaltFilter(term) {
       const input = document.getElementById('saltSearchInput');
-      input.value = term;
+      if (input) input.value = term;
       renderSaltSearch();
     }
 
     function clearSaltSearch() {
       const input = document.getElementById('saltSearchInput');
-      input.value = '';
+      if (input) input.value = '';
       renderSaltSearch();
     }
 
-    function adjustMedicineStrips(medId, delta) {
+    function adjustMedStrips(medId, delta) {
       const med = appState.medicines.find(m => m.id === medId);
       if (!med) return;
-      const nextVal = Math.max(0, med.strips + delta);
-      if (nextVal === med.strips) return;
-      med.strips = nextVal;
+      med.strips = Math.max(0, med.strips + delta);
       saveAppState();
       renderActiveTab();
-      showToast(`${med.brand}: ${med.strips} strips remaining`);
     }
 
     function renderSaltSearch() {
-      const query = (document.getElementById('saltSearchInput').value || '').trim().toLowerCase();
-      const groupBySalt = document.getElementById('groupBySaltToggle').checked;
+      const query = (document.getElementById('saltSearchInput')?.value || '').trim().toLowerCase();
       const clearBtn = document.getElementById('clearSaltSearchBtn');
-      clearBtn.classList.toggle('hidden', query.length === 0);
+      if (clearBtn) clearBtn.classList.toggle('hidden', query.length === 0);
 
+      const groupBySalt = document.getElementById('groupBySaltToggle')?.checked ?? true;
       const container = document.getElementById('saltResultsContainer');
-      container.innerHTML = '';
+      if (!container) return;
 
-      const matches = appState.medicines.filter(m => {
+      const filtered = appState.medicines.filter(m => {
         if (!query) return true;
         return (
           m.brand.toLowerCase().includes(query) ||
           m.salt.toLowerCase().includes(query) ||
-          m.rack.toLowerCase().includes(query) ||
-          (m.mfg && m.mfg.toLowerCase().includes(query))
+          (m.mfg || '').toLowerCase().includes(query) ||
+          (m.rack || '').toLowerCase().includes(query) ||
+          (m.batch || '').toLowerCase().includes(query)
         );
       });
 
-      if (matches.length === 0) {
+      if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="bg-surface border border-borderSubtle rounded-2xl p-10 text-center">
-            <i data-lucide="search-x" class="w-10 h-10 text-slate-500 mx-auto mb-3"></i>
-            <h3 class="text-sm font-semibold text-white">No matching medicines or salts found</h3>
-            <p class="text-xs text-slate-400 mt-1">Try searching by generic salt (e.g., Paracetamol) or add a new medicine batch.</p>
+          <div class="bg-surface border border-borderSubtle rounded-2xl p-8 text-center">
+            <p class="text-sm font-semibold text-slate-300">No medicines found matching "${query}"</p>
+            <p class="text-xs text-slate-500 mt-1">Try searching by active ingredient (e.g. Paracetamol, Pantoprazole) or click "+ Add Batch".</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (!groupBySalt) {
+        container.innerHTML = `
+          <div class="bg-surface border border-borderSubtle rounded-2xl divide-y divide-borderSubtle/70">
+            ${filtered.map(m => renderMedicineRowCard(m)).join('')}
           </div>
         `;
         lucide.createIcons();
         return;
       }
 
-      if (groupBySalt) {
-        // Group medicines by normalized salt string
-        const groups = {};
-        matches.forEach(med => {
-          const key = med.salt.trim();
-          if (!groups[key]) groups[key] = [];
-          groups[key].push(med);
-        });
+      const groups = {};
+      filtered.forEach(m => {
+        const key = m.salt.trim();
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(m);
+      });
 
-        Object.entries(groups).forEach(([saltName, items]) => {
-          const groupCard = document.createElement('div');
-          groupCard.className = 'bg-surface border border-borderSubtle rounded-2xl overflow-hidden';
+      container.innerHTML = Object.entries(groups).map(([saltName, meds]) => {
+        meds.sort((a, b) => new Date(a.expiry) - new Date(b.expiry));
+        const totalGroupStrips = meds.reduce((s, x) => s + x.strips, 0);
 
-          const substituteBadge = items.length > 1
-            ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${items.length} Substitutes Available</span>`
-            : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-400">1 Brand in Stock</span>`;
-
-          groupCard.innerHTML = `
-            <div class="px-5 py-3.5 bg-bgDeep/70 border-b border-borderSubtle flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <span class="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-400">
-                  <i data-lucide="flask-conical" class="w-4 h-4"></i>
+        return `
+          <div class="bg-surface border border-borderSubtle rounded-2xl overflow-hidden">
+            <div class="bg-bgDeep/80 px-4 py-3 border-b border-borderSubtle flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
+                  ${saltName}
                 </span>
-                <div>
-                  <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Generic Composition / Salt</span>
-                  <h3 class="text-sm font-bold text-emerald-300">${saltName}</h3>
-                </div>
+                <span class="text-xs text-slate-400">${meds.length} substitute brand${meds.length === 1 ? '' : 's'}</span>
               </div>
-              ${substituteBadge}
+              <span class="text-xs font-semibold text-slate-300">Combined Stock: <strong class="text-emerald-400">${totalGroupStrips} strips</strong></span>
             </div>
             <div class="divide-y divide-borderSubtle/70">
-              ${items.map(item => buildMedicineRowHTML(item)).join('')}
+              ${meds.map(m => renderMedicineRowCard(m)).join('')}
             </div>
-          `;
-          container.appendChild(groupCard);
-        });
-      } else {
-        const flatCard = document.createElement('div');
-        flatCard.className = 'bg-surface border border-borderSubtle rounded-2xl divide-y divide-borderSubtle/70 overflow-hidden';
-        flatCard.innerHTML = matches.map(item => buildMedicineRowHTML(item)).join('');
-        container.appendChild(flatCard);
-      }
+          </div>
+        `;
+      }).join('');
 
       lucide.createIcons();
     }
 
-    function buildMedicineRowHTML(item) {
-      const days = getDaysUntilExpiry(item.expiry);
-      const isLow = item.strips <= item.reorder;
-      const marginPct = item.mrp > 0 ? Math.round(((item.mrp - item.ptr) / item.mrp) * 100) : 0;
-
-      let expiryBadge = '';
-      if (days < 0) {
-        expiryBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40">EXPIRED (${item.expiry})</span>`;
-      } else if (days <= 30) {
-        expiryBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">Exp in ${days}d (${item.expiry})</span>`;
-      } else if (days <= 90) {
-        expiryBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">Exp in ${days}d (${item.expiry})</span>`;
-      } else {
-        expiryBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] bg-slate-800/80 text-slate-300">Exp: ${item.expiry}</span>`;
-      }
-
-      const stockBadge = item.strips === 0
-        ? `<span class="text-rose-400 font-bold">OUT OF STOCK</span>`
-        : isLow
-          ? `<span class="text-orange-400 font-bold">${item.strips} strips (Low)</span>`
-          : `<span class="text-emerald-400 font-bold">${item.strips} strips</span>`;
+    function renderMedicineRowCard(med) {
+      const days = getDaysUntilExpiry(med.expiry);
+      const isExpired = days < 0;
+      const isNearExp = days >= 0 && days <= 60;
+      const isLow = med.strips <= med.reorder;
 
       return `
-        <div class="p-4 sm:px-5 hover:bg-surfaceHover/60 transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div class="space-y-1.5">
+        <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surfaceHover/40 transition-colors">
+          <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-sm font-bold text-white">${item.brand}</span>
-              <span class="text-[11px] px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 font-semibold">${item.rack}</span>
-              <span class="text-[11px] text-slate-400">• ${item.mfg || 'Generic'} (${item.pack})</span>
+              <span class="font-bold text-white text-sm">${med.brand}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-medium">${med.rack || 'Unassigned'}</span>
+              <span class="text-[11px] text-slate-400 font-mono">Batch: ${med.batch}</span>
+              ${isExpired ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-bold">EXPIRED</span>' : ''}
+              ${isNearExp ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">Exp in ${days}d (FEFO First)</span>` : ''}
+              ${isLow ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 font-bold">Low Stock</span>' : ''}
             </div>
-            <div class="text-xs text-slate-300">
-              <span class="text-slate-500">Composition:</span> <span class="text-emerald-300/90 font-medium">${item.salt}</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 pt-0.5">
-              <span class="text-[11px] text-slate-400 font-mono bg-bgDeep px-2 py-0.5 rounded border border-borderSubtle">Batch: ${item.batch}</span>
-              ${expiryBadge}
+            <div class="text-xs text-slate-400">
+              ${med.mfg || 'Generic'} • Pack: ${med.pack || '10 Tabs'} • Exp: <span class="${isExpired ? 'text-rose-400 font-bold' : 'text-slate-300'}">${med.expiry}</span> • MRP: <strong class="text-white">${formatINR(med.mrp)}</strong>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between lg:justify-end gap-4 sm:gap-6 border-t lg:border-t-0 border-borderSubtle/60 pt-3 lg:pt-0">
-            <!-- Pricing & Margin -->
-            <div class="text-left lg:text-right">
-              <div class="text-sm font-bold text-white">MRP ${formatINR(item.mrp)}</div>
-              <div class="text-[11px] text-slate-400">PTR ${formatINR(item.ptr)} • <span class="text-emerald-400 font-semibold">${marginPct}% Margin</span></div>
+          <div class="flex items-center gap-2 self-end sm:self-center">
+            <div class="flex items-center bg-bgDeep border border-borderSubtle rounded-xl p-1">
+              <button type="button" onclick="adjustMedStrips('${med.id}', -1)" class="w-7 h-7 rounded-lg hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 font-bold">-</button>
+              <span class="px-3 text-xs font-extrabold ${isLow ? 'text-orange-400' : 'text-emerald-400'}">${med.strips} strips</span>
+              <button type="button" onclick="adjustMedStrips('${med.id}', 1)" class="w-7 h-7 rounded-lg hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-300 font-bold">+</button>
             </div>
-
-            <!-- Counter Quick Dispense / Stock Adjuster -->
-            <div class="flex items-center gap-2 bg-bgDeep border border-borderSubtle rounded-xl p-1.5">
-              <button
-                onclick="adjustMedicineStrips('${item.id}', -1)"
-                title="Dispense 1 Strip (-1)"
-                class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 flex items-center justify-center text-slate-200 transition-colors"
-              >
-                <i data-lucide="minus" class="w-3.5 h-3.5"></i>
-              </button>
-              <div class="px-2 text-center min-w-[85px] text-xs">
-                ${stockBadge}
-              </div>
-              <button
-                onclick="adjustMedicineStrips('${item.id}', 1)"
-                title="Add 1 Strip (+1)"
-                class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-500/20 hover:text-emerald-300 flex items-center justify-center text-slate-200 transition-colors"
-              >
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-
-            <!-- Edit Batch Button -->
-            <button
-              onclick="openMedModal('${item.id}')"
-              title="Edit medicine details"
-              class="p-2 rounded-xl bg-bgDeep border border-borderSubtle hover:border-slate-500 text-slate-400 hover:text-white transition-colors"
-            >
-              <i data-lucide="pencil" class="w-4 h-4"></i>
+            <button type="button" onclick="openMedModal('${med.id}')" title="Edit Batch" class="p-2 rounded-xl bg-bgDeep hover:bg-surfaceHover border border-borderSubtle text-slate-400 hover:text-white">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
             </button>
           </div>
         </div>
@@ -2139,32 +2577,27 @@
     function setExpiryFilter(filterKey) {
       appState.expiryFilter = filterKey;
       document.querySelectorAll('.exp-filter-btn').forEach(btn => {
-        const key = btn.dataset.expFilter;
-        if (key === filterKey) {
-          btn.className = 'exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-bgDeep transition-all';
-        } else {
-          btn.className = 'exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-surface border border-borderSubtle text-slate-300 hover:border-slate-500 transition-all';
-        }
+        btn.className = btn.dataset.expFilter === filterKey
+          ? 'exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-bgDeep'
+          : 'exp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-surface border border-borderSubtle text-slate-300';
       });
       renderExpiryRadar();
     }
 
-    function removeBatch(medId) {
+    function clearExpiredBatch(medId) {
       const med = appState.medicines.find(m => m.id === medId);
       if (!med) return;
-      appState.medicines = appState.medicines.filter(m => m.id !== medId);
+      med.strips = 0;
       saveAppState();
       renderActiveTab();
-      showToast(`Removed batch ${med.batch} (${med.brand}) from active shelf`);
+      showToast(`Marked ${med.brand} (${med.batch}) as returned/cleared (0 strips)`);
     }
 
     function renderExpiryRadar() {
       const tbody = document.getElementById('expiryTableBody');
-      tbody.innerHTML = '';
+      if (!tbody) return;
 
-      // Sort strictly by FEFO (First Expiry, First Out)
       const sorted = [...appState.medicines].sort((a, b) => new Date(a.expiry) - new Date(b.expiry));
-
       const filtered = sorted.filter(m => {
         const days = getDaysUntilExpiry(m.expiry);
         if (appState.expiryFilter === 'expired') return days < 0;
@@ -2175,63 +2608,43 @@
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="8" class="py-10 text-center text-slate-400">
-              No medicine batches match this expiry filter.
-            </td>
-          </tr>
-        `;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">No batches in this expiry window.</td></tr>`;
         return;
       }
 
-      filtered.forEach(med => {
+      tbody.innerHTML = filtered.map(med => {
         const days = getDaysUntilExpiry(med.expiry);
-        const riskValue = med.strips * med.ptr;
+        let badge = '';
+        if (days < 0) badge = `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-bold">Expired (${Math.abs(days)}d ago)</span>`;
+        else if (days <= 30) badge = `<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 font-bold">${days}d left</span>`;
+        else if (days <= 90) badge = `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">${days}d left</span>`;
+        else badge = `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-semibold">${days}d safe</span>`;
 
-        let statusPill = '';
-        let rowHighlight = 'hover:bg-surfaceHover/60';
+        const ptrVal = med.strips * Number(med.ptr || 0);
 
-        if (days < 0) {
-          statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">Expired ${Math.abs(days)}d ago</span>`;
-          rowHighlight = 'bg-rose-500/[0.06] hover:bg-rose-500/[0.1]';
-        } else if (days <= 30) {
-          statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">${days} days left</span>`;
-          rowHighlight = 'bg-amber-500/[0.04] hover:bg-amber-500/[0.08]';
-        } else if (days <= 90) {
-          statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-yellow-500/15 text-yellow-200 border border-yellow-500/30">${days} days left</span>`;
-        } else {
-          statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${days} days left</span>`;
-        }
-
-        const tr = document.createElement('tr');
-        tr.className = `transition-colors ${rowHighlight}`;
-        tr.innerHTML = `
-          <td class="py-3.5 px-4">
-            <div class="font-bold text-white">${med.brand}</div>
-            <div class="text-[11px] text-slate-400">${med.salt}</div>
-          </td>
-          <td class="py-3.5 px-3">
-            <div class="font-mono text-slate-200">${med.batch}</div>
-            <div class="text-[11px] text-sky-400">${med.rack}</div>
-          </td>
-          <td class="py-3.5 px-3 font-semibold text-slate-200 whitespace-nowrap">${med.expiry}</td>
-          <td class="py-3.5 px-3 whitespace-nowrap">${statusPill}</td>
-          <td class="py-3.5 px-3 text-center font-bold text-slate-200">${med.strips}</td>
-          <td class="py-3.5 px-3 text-right font-semibold ${days <= 60 ? 'text-rose-300' : 'text-slate-300'}">${formatINR(riskValue)}</td>
-          <td class="py-3.5 px-3 text-slate-300">${med.supplier || '—'}</td>
-          <td class="py-3.5 px-4 text-right whitespace-nowrap">
-            <button
-              onclick="removeBatch('${med.id}')"
-              title="Mark returned to distributor or remove expired stock"
-              class="px-2.5 py-1.5 rounded-lg bg-bgDeep hover:bg-rose-500/20 border border-borderSubtle hover:border-rose-500/40 text-slate-300 hover:text-rose-300 text-[11px] font-medium transition-colors"
-            >
-              Return / Clear
-            </button>
-          </td>
+        return `
+          <tr class="hover:bg-surfaceHover/40">
+            <td class="py-3 px-4">
+              <div class="font-bold text-white">${med.brand}</div>
+              <div class="text-[11px] text-slate-400">${med.salt}</div>
+            </td>
+            <td class="py-3 px-3">
+              <div class="font-mono text-slate-200">${med.batch}</div>
+              <div class="text-[11px] text-slate-500">${med.rack || '—'}</div>
+            </td>
+            <td class="py-3 px-3 font-medium text-slate-200">${med.expiry}</td>
+            <td class="py-3 px-3">${badge}</td>
+            <td class="py-3 px-3 text-center font-bold ${med.strips === 0 ? 'text-slate-500' : 'text-white'}">${med.strips}</td>
+            <td class="py-3 px-3 text-right font-semibold text-slate-300">${formatINR(ptrVal)}</td>
+            <td class="py-3 px-3 text-slate-400">${med.supplier || '—'}</td>
+            <td class="py-3 px-4 text-right">
+              ${med.strips > 0
+                ? `<button type="button" onclick="clearExpiredBatch('${med.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-semibold">Return / Clear</button>`
+                : `<span class="text-slate-500">Cleared</span>`}
+            </td>
+          </tr>
         `;
-        tbody.appendChild(tr);
-      });
+      }).join('');
     }
 
     /**
@@ -2239,70 +2652,50 @@
      * TAB 3: LOW STOCK & REORDER MANAGER
      * =========================================================================
      */
-    function quickRestock(medId, addQty) {
+    function quickRestockBatch(medId, addQty) {
       const med = appState.medicines.find(m => m.id === medId);
       if (!med) return;
       med.strips += addQty;
       saveAppState();
       renderActiveTab();
-      showToast(`Restocked +${addQty} strips of ${med.brand}`);
+      showToast(`Added +${addQty} strips to ${med.brand}`);
     }
 
     function renderLowStock() {
-      const showAll = document.getElementById('showAllStockToggle').checked;
       const tbody = document.getElementById('lowStockTableBody');
-      tbody.innerHTML = '';
+      if (!tbody) return;
+      const showAll = document.getElementById('showAllStockToggle')?.checked ?? false;
 
-      const items = showAll
-        ? [...appState.medicines].sort((a, b) => (a.strips - a.reorder) - (b.strips - b.reorder))
-        : appState.medicines.filter(m => m.strips <= m.reorder);
-
+      const items = appState.medicines.filter(m => showAll || m.strips <= m.reorder);
       if (items.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="7" class="py-10 text-center text-emerald-400 font-medium">
-              All medicines are currently above their minimum reorder levels!
-            </td>
-          </tr>
-        `;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-emerald-400 font-medium">All medicines are above minimum reorder thresholds!</td></tr>`;
         return;
       }
 
-      items.forEach(med => {
+      tbody.innerHTML = items.map(med => {
         const isLow = med.strips <= med.reorder;
-        const suggestedQty = Math.max(10, (med.reorder * 2) - med.strips);
-        const estCost = suggestedQty * med.ptr;
+        const suggestedOrder = Math.max(0, (med.reorder * 2) - med.strips);
+        const estCost = suggestedOrder * Number(med.ptr || 0);
 
-        const tr = document.createElement('tr');
-        tr.className = `transition-colors ${isLow ? 'bg-orange-500/[0.04] hover:bg-orange-500/[0.08]' : 'hover:bg-surfaceHover/60'}`;
-        tr.innerHTML = `
-          <td class="py-3.5 px-4">
-            <div class="font-bold text-white flex items-center gap-2">
-              <span>${med.brand}</span>
-              ${isLow ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-orange-500/20 text-orange-300 border border-orange-500/30">LOW</span>' : ''}
-            </div>
-            <div class="text-[11px] text-slate-400">${med.salt} • ${med.pack}</div>
-          </td>
-          <td class="py-3.5 px-3 text-center">
-            <span class="font-bold text-sm ${isLow ? 'text-orange-400' : 'text-emerald-400'}">${med.strips}</span>
-          </td>
-          <td class="py-3.5 px-3 text-center text-slate-300">${med.reorder}</td>
-          <td class="py-3.5 px-3 text-center">
-            <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 font-bold">+${suggestedQty} strips</span>
-          </td>
-          <td class="py-3.5 px-3 text-slate-300">${med.supplier || 'Any Distributor'}</td>
-          <td class="py-3.5 px-3 text-right font-semibold text-slate-200">${formatINR(estCost)}</td>
-          <td class="py-3.5 px-4 text-right whitespace-nowrap">
-            <button
-              onclick="quickRestock('${med.id}', ${suggestedQty})"
-              class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-bgDeep border border-emerald-500/30 font-semibold text-[11px] transition-all"
-            >
-              + Restock (${suggestedQty})
-            </button>
-          </td>
+        return `
+          <tr class="hover:bg-surfaceHover/40">
+            <td class="py-3 px-4">
+              <div class="font-bold text-white">${med.brand}</div>
+              <div class="text-[11px] text-slate-400">${med.salt} • Batch ${med.batch}</div>
+            </td>
+            <td class="py-3 px-3 text-center font-extrabold ${isLow ? 'text-orange-400' : 'text-emerald-400'}">${med.strips}</td>
+            <td class="py-3 px-3 text-center text-slate-400">${med.reorder}</td>
+            <td class="py-3 px-3 text-center font-bold text-sky-300">${suggestedOrder > 0 ? `+${suggestedOrder} strips` : 'OK'}</td>
+            <td class="py-3 px-3 text-slate-300">${med.supplier || 'General Distributor'}</td>
+            <td class="py-3 px-3 text-right font-semibold text-slate-200">${formatINR(estCost)}</td>
+            <td class="py-3 px-4 text-right">
+              <button type="button" onclick="quickRestockBatch('${med.id}', ${Math.max(10, suggestedOrder)})" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-bold">
+                +${Math.max(10, suggestedOrder)} Strips
+              </button>
+            </td>
+          </tr>
         `;
-        tbody.appendChild(tr);
-      });
+      }).join('');
     }
 
     function copyWhatsAppOrderList() {
@@ -2312,22 +2705,23 @@
         return;
       }
 
-      const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-      let lines = [
-        `*PURCHASE ORDER — MEDICAL STORE*`,
-        `Date: ${todayStr}`,
-        `--------------------------------`
-      ];
-
-      lowItems.forEach((m, idx) => {
-        const orderQty = Math.max(10, (m.reorder * 2) - m.strips);
-        lines.push(`${idx + 1}. *${m.brand}* (${m.pack}) — *${orderQty} Strips* [Salt: ${m.salt}]`);
+      const shopName = appState.activeSession?.shopName || 'Medical Store';
+      const bySupplier = {};
+      lowItems.forEach(m => {
+        const sup = m.supplier || 'General Distributor';
+        if (!bySupplier[sup]) bySupplier[sup] = [];
+        const qty = Math.max(10, (m.reorder * 2) - m.strips);
+        bySupplier[sup].push(`• ${m.brand} (${m.pack || 'Strip'}) — *${qty} strips*`);
       });
 
-      lines.push(`--------------------------------`);
-      lines.push(`Please confirm availability & send bill. Thank you!`);
+      const lines = [`*${shopName} — Stock Reorder List (${getRelativeDateISO(0)})*`, ''];
+      Object.entries(bySupplier).forEach(([sup, list]) => {
+        lines.push(`*Supplier: ${sup}*`);
+        lines.push(...list);
+        lines.push('');
+      });
 
-      copyTextToClipboard(lines.join('\n'), 'WhatsApp Distributor Order List copied!');
+      copyTextToClipboard(lines.join('\n'), `Copied WhatsApp order list for ${lowItems.length} low-stock items!`);
     }
 
     /**
@@ -2340,177 +2734,137 @@
       renderUdharList();
     }
 
-    function copyCustomerWhatsAppReminder(custId) {
+    function copyWhatsAppUdharReminder(custId) {
       const cust = appState.customers.find(c => c.id === custId);
       if (!cust) return;
-      const balance = getCustomerBalance(cust);
+      const bal = getCustomerBalance(cust);
+      const shopName = appState.activeSession?.shopName || 'Medical Store';
 
       const msg = [
         `Namaste *${cust.name}*,`,
-        `Gentle reminder from your Medical Store regarding your pending medicine Khata balance of *${formatINR(balance)}*.`,
-        `You can pay via UPI or Cash at your convenience. Thank you!`
+        `This is a gentle reminder from *${shopName}* regarding your medicine Khata (Udhar) balance of *${formatINR(bal)}*.`,
+        `Kindly settle via UPI or Cash at your convenience. Thank you!`
       ].join('\n');
 
       copyTextToClipboard(msg, `Copied WhatsApp reminder for ${cust.name}`);
     }
 
     function renderUdharList() {
-      const query = (document.getElementById('udharSearchInput').value || '').trim().toLowerCase();
-      const filterMode = document.getElementById('udharFilterSelect').value;
       const container = document.getElementById('udharListContainer');
-      container.innerHTML = '';
+      if (!container) return;
+
+      const query = (document.getElementById('udharSearchInput')?.value || '').trim().toLowerCase();
+      const filter = document.getElementById('udharFilterSelect')?.value || 'all';
 
       const filtered = appState.customers.filter(c => {
         const bal = getCustomerBalance(c);
-        if (filterMode === 'pending' && bal <= 0) return false;
-        if (filterMode === 'settled' && bal > 0) return false;
-
+        if (filter === 'pending' && bal <= 0) return false;
+        if (filter === 'settled' && bal > 0) return false;
         if (!query) return true;
         return (
           c.name.toLowerCase().includes(query) ||
-          c.phone.toLowerCase().includes(query) ||
-          (c.note && c.note.toLowerCase().includes(query))
+          (c.phone || '').includes(query) ||
+          (c.note || '').toLowerCase().includes(query)
         );
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="md:col-span-2 bg-surface border border-borderSubtle rounded-2xl p-10 text-center">
-            <i data-lucide="users" class="w-10 h-10 text-slate-500 mx-auto mb-2"></i>
-            <h3 class="text-sm font-semibold text-white">No Khata customers found</h3>
-            <p class="text-xs text-slate-400 mt-1">Adjust your filter or click "+ Add Customer" to open a new Udhar account.</p>
-          </div>
-        `;
-        lucide.createIcons();
+        container.innerHTML = `<div class="md:col-span-2 bg-surface border border-borderSubtle rounded-2xl p-8 text-center text-xs text-slate-400">No Khata customers found. Click "+ Add Customer" to create one.</div>`;
         return;
       }
 
-      filtered.forEach(cust => {
-        const balance = getCustomerBalance(cust);
+      container.innerHTML = filtered.map(cust => {
+        const bal = getCustomerBalance(cust);
         const isExpanded = !!appState.expandedCustomerIds[cust.id];
-        const lastTx = cust.transactions[cust.transactions.length - 1];
+        const txs = [...(cust.transactions || [])].reverse();
 
-        const card = document.createElement('div');
-        card.className = 'bg-surface border border-borderSubtle rounded-2xl p-5 flex flex-col justify-between transition-all';
-
-        const txHistoryHtml = isExpanded
-          ? `<div class="mt-4 pt-3 border-t border-borderSubtle space-y-2 max-h-48 overflow-y-auto pr-1">
-               <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Transaction Ledger</div>
-               ${[...cust.transactions].reverse().map(tx => `
-                 <div class="flex items-center justify-between text-xs bg-bgDeep/80 px-3 py-2 rounded-xl border border-borderSubtle/60">
-                   <div class="min-w-0 pr-2">
-                     <div class="text-slate-200 font-medium truncate">${tx.note}</div>
-                     <div class="text-[10px] text-slate-500">${tx.date}</div>
-                   </div>
-                   <span class="font-bold whitespace-nowrap ${tx.type === 'credit' ? 'text-amber-400' : 'text-emerald-400'}">
-                     ${tx.type === 'credit' ? '+' : '-'} ${formatINR(tx.amount)}
-                   </span>
-                 </div>
-               `).join('')}
-             </div>`
-          : '';
-
-        card.innerHTML = `
-          <div>
+        return `
+          <div class="bg-surface border border-borderSubtle rounded-2xl p-4 space-y-3">
             <div class="flex items-start justify-between gap-3">
               <div>
-                <h3 class="text-base font-bold text-white">${cust.name}</h3>
-                <div class="text-xs text-slate-400 flex items-center gap-2 mt-0.5">
-                  <span>📞 ${cust.phone}</span>
-                  ${lastTx ? `<span>• Last: ${lastTx.date}</span>` : ''}
-                </div>
-                ${cust.note ? `<p class="text-[11px] text-slate-400 mt-1.5 bg-bgDeep px-2.5 py-1 rounded-lg border border-borderSubtle/70 inline-block">${cust.note}</p>` : ''}
+                <div class="font-bold text-white text-sm">${cust.name}</div>
+                <div class="text-xs text-slate-400 mt-0.5">📱 ${cust.phone} ${cust.note ? `• ${cust.note}` : ''}</div>
               </div>
-
-              <div class="text-right shrink-0">
-                <div class="text-[10px] uppercase tracking-wider text-slate-400">Pending Udhar</div>
-                <div class="text-xl font-extrabold ${balance > 0 ? 'text-amber-400' : 'text-emerald-400'}">
-                  ${formatINR(balance)}
-                </div>
+              <div class="text-right">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Balance Due</div>
+                <div class="text-lg font-extrabold ${bal > 0 ? 'text-amber-400' : 'text-emerald-400'}">${formatINR(bal)}</div>
               </div>
             </div>
 
-            ${txHistoryHtml}
-          </div>
-
-          <div class="mt-4 pt-3 border-t border-borderSubtle/80 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <button
-                onclick="openTxModal('${cust.id}', 'credit')"
-                class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500 text-amber-300 hover:text-bgDeep border border-amber-500/30 text-xs font-semibold transition-all"
-              >
-                + Give Udhar
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-borderSubtle text-xs">
+              <button type="button" onclick="openTxModal('${cust.id}', 'credit')" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-bold">
+                + Add Udhar
               </button>
-              <button
-                onclick="openTxModal('${cust.id}', 'payment')"
-                class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-bgDeep border border-emerald-500/30 text-xs font-semibold transition-all"
-              >
-                - Receive Jama
+              <button type="button" onclick="openTxModal('${cust.id}', 'payment')" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-bold">
+                ✓ Receive Jama
               </button>
-            </div>
-
-            <div class="flex items-center gap-1.5">
-              ${balance > 0 ? `
-                <button
-                  onclick="copyCustomerWhatsAppReminder('${cust.id}')"
-                  title="Copy polite WhatsApp payment reminder"
-                  class="p-2 rounded-xl bg-bgDeep hover:bg-emerald-500/15 border border-borderSubtle hover:border-emerald-500/40 text-emerald-400 transition-colors"
-                >
-                  <i data-lucide="message-circle" class="w-4 h-4"></i>
+              ${bal > 0 ? `
+                <button type="button" onclick="copyWhatsAppUdharReminder('${cust.id}')" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 font-semibold">
+                  WhatsApp Reminder
                 </button>
               ` : ''}
-              <button
-                onclick="toggleCustomerHistory('${cust.id}')"
-                class="px-2.5 py-1.5 rounded-xl bg-bgDeep hover:bg-surfaceHover border border-borderSubtle text-xs text-slate-300 flex items-center gap-1"
-              >
-                <span>History (${cust.transactions.length})</span>
-                <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5"></i>
+              <button type="button" onclick="toggleCustomerHistory('${cust.id}')" class="ml-auto text-slate-400 hover:text-white font-medium">
+                ${isExpanded ? 'Hide Ledger ▲' : `Ledger (${txs.length}) ▼`}
               </button>
             </div>
+
+            ${isExpanded ? `
+              <div class="bg-bgDeep rounded-xl p-3 space-y-2 max-h-48 overflow-y-auto text-xs border border-borderSubtle/70">
+                ${txs.length === 0 ? '<div class="text-slate-500">No entries yet.</div>' : txs.map(t => `
+                  <div class="flex items-center justify-between gap-2 border-b border-borderSubtle/40 pb-1.5 last:border-0 last:pb-0">
+                    <div>
+                      <div class="text-slate-200 font-medium">${t.note}</div>
+                      <div class="text-[10px] text-slate-500">${t.date}</div>
+                    </div>
+                    <span class="font-bold ${t.type === 'credit' ? 'text-amber-400' : 'text-emerald-400'}">
+                      ${t.type === 'credit' ? '+' : '-'} ${formatINR(t.amount)}
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
           </div>
         `;
-
-        container.appendChild(card);
-      });
-
-      lucide.createIcons();
+      }).join('');
     }
 
     /**
      * =========================================================================
-     * MODALS: ADD/EDIT MEDICINE, NEW CUSTOMER, RECORD TRANSACTION
+     * MODALS: MEDICINE, CUSTOMER, TRANSACTION, BACKUP & RESET
      * =========================================================================
      */
-    function openMedModal(editId = null) {
+    function openMedModal(medId = null) {
       const modal = document.getElementById('medModal');
-      const form = document.getElementById('medForm');
-      form.reset();
+      const title = document.getElementById('medModalTitle');
+      document.getElementById('medIdInput').value = medId || '';
 
-      if (editId) {
-        const med = appState.medicines.find(m => m.id === editId);
+      if (medId) {
+        const med = appState.medicines.find(m => m.id === medId);
         if (!med) return;
-        document.getElementById('medModalTitle').textContent = `Edit Batch: ${med.brand}`;
-        document.getElementById('medId').value = med.id;
-        document.getElementById('medBrand').value = med.brand;
-        document.getElementById('medSalt').value = med.salt;
-        document.getElementById('medMfg').value = med.mfg || '';
-        document.getElementById('medRack').value = med.rack;
-        document.getElementById('medBatch').value = med.batch;
-        document.getElementById('medExpiry').value = med.expiry;
-        document.getElementById('medStrips').value = med.strips;
-        document.getElementById('medReorder').value = med.reorder;
-        document.getElementById('medPack').value = med.pack || '10 Tabs';
-        document.getElementById('medMrp').value = med.mrp;
-        document.getElementById('medPtr').value = med.ptr;
-        document.getElementById('medSupplier').value = med.supplier || '';
+        title.textContent = 'Edit Medicine Batch';
+        document.getElementById('medBrandInput').value = med.brand;
+        document.getElementById('medSaltInput').value = med.salt;
+        document.getElementById('medMfgInput').value = med.mfg || '';
+        document.getElementById('medRackInput').value = med.rack || '';
+        document.getElementById('medBatchInput').value = med.batch;
+        document.getElementById('medExpiryInput').value = med.expiry;
+        document.getElementById('medStripsInput').value = med.strips;
+        document.getElementById('medReorderInput').value = med.reorder;
+        document.getElementById('medPackInput').value = med.pack || '';
+        document.getElementById('medSupplierInput').value = med.supplier || '';
+        document.getElementById('medMrpInput').value = med.mrp;
+        document.getElementById('medPtrInput').value = med.ptr;
       } else {
-        document.getElementById('medModalTitle').textContent = 'Add Medicine Batch to Stock';
-        document.getElementById('medId').value = '';
-        document.getElementById('medExpiry').value = getRelativeDateISO(365);
+        title.textContent = 'Add Medicine Batch';
+        document.getElementById('medForm').reset();
+        document.getElementById('medExpiryInput').value = getRelativeDateISO(365);
+        document.getElementById('medStripsInput').value = 15;
+        document.getElementById('medReorderInput').value = 10;
       }
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      lucide.createIcons();
     }
 
     function closeMedModal() {
@@ -2519,49 +2873,47 @@
       modal.classList.remove('flex');
     }
 
-    function saveMedicineForm(event) {
-      event.preventDefault();
-      const id = document.getElementById('medId').value;
-      const payload = {
-        id: id || 'med-' + Date.now(),
-        brand: document.getElementById('medBrand').value.trim(),
-        salt: document.getElementById('medSalt').value.trim(),
-        mfg: document.getElementById('medMfg').value.trim(),
-        rack: document.getElementById('medRack').value.trim(),
-        batch: document.getElementById('medBatch').value.trim(),
-        expiry: document.getElementById('medExpiry').value,
-        strips: parseInt(document.getElementById('medStrips').value, 10) || 0,
-        reorder: parseInt(document.getElementById('medReorder').value, 10) || 5,
-        pack: document.getElementById('medPack').value.trim() || '10 Tabs',
-        mrp: parseFloat(document.getElementById('medMrp').value) || 0,
-        ptr: parseFloat(document.getElementById('medPtr').value) || 0,
-        supplier: document.getElementById('medSupplier').value.trim()
+    async function saveMedicineForm(e) {
+      e.preventDefault();
+      const existingId = document.getElementById('medIdInput').value;
+      const medObj = {
+        id: existingId || ('med-' + Date.now()),
+        brand: document.getElementById('medBrandInput').value.trim(),
+        salt: document.getElementById('medSaltInput').value.trim(),
+        mfg: document.getElementById('medMfgInput').value.trim(),
+        rack: document.getElementById('medRackInput').value.trim(),
+        batch: document.getElementById('medBatchInput').value.trim(),
+        expiry: document.getElementById('medExpiryInput').value,
+        strips: parseInt(document.getElementById('medStripsInput').value, 10) || 0,
+        reorder: parseInt(document.getElementById('medReorderInput').value, 10) || 10,
+        pack: document.getElementById('medPackInput').value.trim() || '10 Tabs',
+        supplier: document.getElementById('medSupplierInput').value.trim(),
+        mrp: parseFloat(document.getElementById('medMrpInput').value) || 0,
+        ptr: parseFloat(document.getElementById('medPtrInput').value) || 0
       };
 
-      if (id) {
-        const idx = appState.medicines.findIndex(m => m.id === id);
-        if (idx !== -1) appState.medicines[idx] = payload;
-        showToast(`Updated ${payload.brand}`);
+      if (existingId) {
+        const idx = appState.medicines.findIndex(m => m.id === existingId);
+        if (idx !== -1) appState.medicines[idx] = medObj;
       } else {
-        appState.medicines.unshift(payload);
-        showToast(`Added ${payload.brand} to inventory`);
+        appState.medicines.unshift(medObj);
       }
 
-      saveAppState();
+      await saveAppState();
       closeMedModal();
       renderActiveTab();
+      showToast(existingId ? 'Medicine batch updated' : 'New medicine batch added');
     }
 
-    // Customer Modal
     function openCustomerModal() {
-      document.getElementById('custName').value = '';
-      document.getElementById('custPhone').value = '';
-      document.getElementById('custNote').value = '';
-      document.getElementById('custInitialAmount').value = '0';
-      document.getElementById('custInitialBillNote').value = '';
       const modal = document.getElementById('customerModal');
+      document.getElementById('custNameInput').value = '';
+      document.getElementById('custPhoneInput').value = '';
+      document.getElementById('custNoteInput').value = '';
+      document.getElementById('custOpeningInput').value = '';
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      lucide.createIcons();
     }
 
     function closeCustomerModal() {
@@ -2570,22 +2922,21 @@
       modal.classList.remove('flex');
     }
 
-    function saveNewCustomer(event) {
-      event.preventDefault();
-      const name = document.getElementById('custName').value.trim();
-      const phone = document.getElementById('custPhone').value.trim();
-      const note = document.getElementById('custNote').value.trim();
-      const initAmt = parseFloat(document.getElementById('custInitialAmount').value) || 0;
-      const initNote = document.getElementById('custInitialBillNote').value.trim() || 'Opening Udhar Balance';
+    async function saveCustomerForm(e) {
+      e.preventDefault();
+      const name = document.getElementById('custNameInput').value.trim();
+      const phone = document.getElementById('custPhoneInput').value.trim();
+      const note = document.getElementById('custNoteInput').value.trim();
+      const opening = parseFloat(document.getElementById('custOpeningInput').value) || 0;
 
-      const transactions = [];
-      if (initAmt > 0) {
-        transactions.push({
+      const txs = [];
+      if (opening > 0) {
+        txs.push({
           id: 'tx-' + Date.now(),
           date: getRelativeDateISO(0),
           type: 'credit',
-          amount: initAmt,
-          note: initNote
+          amount: opening,
+          note: 'Opening Khata Balance'
         });
       }
 
@@ -2594,28 +2945,30 @@
         name,
         phone,
         note,
-        transactions
+        transactions: txs
       });
 
-      saveAppState();
+      await saveAppState();
       closeCustomerModal();
-      switchTab('udhar');
+      renderActiveTab();
       showToast(`Created Khata for ${name}`);
     }
 
-    // Transaction Modal
-    function openTxModal(custId, type = 'credit') {
+    function openTxModal(custId, type) {
       const cust = appState.customers.find(c => c.id === custId);
       if (!cust) return;
-      document.getElementById('txCustomerId').value = custId;
-      document.getElementById('txCustomerSubtitle').textContent = `${cust.name} • Current Balance: ${formatINR(getCustomerBalance(cust))}`;
-      document.getElementById('txAmount').value = '';
-      document.getElementById('txNote').value = '';
-      setTxType(type);
+      document.getElementById('txCustIdInput').value = custId;
+      document.getElementById('txTypeInput').value = type;
+      document.getElementById('txModalTitle').textContent = type === 'credit' ? 'Add Udhar (Credit Sale)' : 'Receive Jama (Payment)';
+      document.getElementById('txModalSubtitle').textContent = `${cust.name} • Current Due: ${formatINR(getCustomerBalance(cust))}`;
+      document.getElementById('txAmountInput').value = '';
+      document.getElementById('txDateInput').value = getRelativeDateISO(0);
+      document.getElementById('txNoteInput').value = '';
 
       const modal = document.getElementById('txModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      lucide.createIcons();
     }
 
     function closeTxModal() {
@@ -2624,111 +2977,129 @@
       modal.classList.remove('flex');
     }
 
-    function setTxType(type) {
-      document.getElementById('txType').value = type;
-      const btnCredit = document.getElementById('btnTypeCredit');
-      const btnPayment = document.getElementById('btnTypePayment');
-      const submitBtn = document.getElementById('txSubmitBtn');
-
-      if (type === 'credit') {
-        btnCredit.className = 'py-2 rounded-lg font-bold bg-amber-500 text-bgDeep transition-all';
-        btnPayment.className = 'py-2 rounded-lg font-medium text-slate-400 hover:text-white transition-all';
-        submitBtn.className = 'px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-bgDeep font-bold';
-        submitBtn.textContent = 'Add Udhar Entry';
-      } else {
-        btnPayment.className = 'py-2 rounded-lg font-bold bg-emerald-500 text-bgDeep transition-all';
-        btnCredit.className = 'py-2 rounded-lg font-medium text-slate-400 hover:text-white transition-all';
-        submitBtn.className = 'px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-bgDeep font-bold';
-        submitBtn.textContent = 'Record Payment (Jama)';
-      }
-    }
-
-    function saveTransaction(event) {
-      event.preventDefault();
-      const custId = document.getElementById('txCustomerId').value;
-      const type = document.getElementById('txType').value;
-      const amount = parseFloat(document.getElementById('txAmount').value) || 0;
-      const note = document.getElementById('txNote').value.trim();
+    async function saveTransactionForm(e) {
+      e.preventDefault();
+      const custId = document.getElementById('txCustIdInput').value;
+      const type = document.getElementById('txTypeInput').value;
+      const amount = parseFloat(document.getElementById('txAmountInput').value) || 0;
+      const date = document.getElementById('txDateInput').value;
+      const note = document.getElementById('txNoteInput').value.trim();
 
       const cust = appState.customers.find(c => c.id === custId);
       if (!cust || amount <= 0) return;
 
       cust.transactions.push({
         id: 'tx-' + Date.now(),
-        date: getRelativeDateISO(0),
+        date,
         type,
         amount,
         note
       });
 
-      appState.expandedCustomerIds[custId] = true;
-      saveAppState();
+      await saveAppState();
       closeTxModal();
       renderActiveTab();
-      showToast(type === 'credit' ? `Added ${formatINR(amount)} Udhar` : `Recorded ${formatINR(amount)} payment`);
+      showToast(type === 'credit' ? `Added ${formatINR(amount)} Udhar` : `Recorded ${formatINR(amount)} Jama`);
     }
 
     /**
-     * =========================================================================
-     * CSV EXPORTS, CLIPBOARD & DATA MANAGEMENT
-     * =========================================================================
+     * Full JSON Backup / Restore & CSV Exports
      */
-    function toggleDataMenu() {
-      const menu = document.getElementById('dataMenuDropdown');
-      menu.classList.toggle('hidden');
+    function exportFullBackupJSON() {
+      const backupObj = {
+        app: 'PharmaDesk Pro',
+        version: '2.2',
+        exportedAt: new Date().toISOString(),
+        session: appState.activeSession,
+        medicines: appState.medicines,
+        customers: appState.customers,
+        invoices: appState.invoices
+      };
+      const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pharmadesk-backup-${getRelativeDateISO(0)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Downloaded full .JSON backup file');
     }
 
-    function downloadCSV(filename, csvContent) {
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    function triggerRestoreJSON() {
+      const input = document.getElementById('restoreJsonInput');
+      if (input) input.click();
+    }
+
+    function handleRestoreJSONFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.medicines) || !Array.isArray(parsed.customers)) {
+            throw new Error('Invalid PharmaDesk backup format');
+          }
+          appState.medicines = parsed.medicines;
+          appState.customers = parsed.customers;
+          appState.invoices = Array.isArray(parsed.invoices) ? parsed.invoices : [];
+          await saveAppState();
+          renderActiveTab();
+          showToast(`Restored ${appState.medicines.length} batches, ${appState.customers.length} Udhar accounts & ${appState.invoices.length} invoices`);
+        } catch (err) {
+          showToast('Error restoring JSON file: ' + err.message);
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function exportInventoryCSV() {
+      const headers = ['Brand', 'Salt', 'Batch', 'Expiry', 'Strips', 'Reorder', 'MRP', 'PTR', 'Rack', 'Supplier'];
+      const rows = appState.medicines.map(m => [
+        `"${m.brand}"`, `"${m.salt}"`, `"${m.batch}"`, m.expiry, m.strips, m.reorder, m.mrp, m.ptr, `"${m.rack || ''}"`, `"${m.supplier || ''}"`
+      ].join(','));
+      downloadCSV([headers.join(','), ...rows].join('\n'), `pharmadesk-stock-${getRelativeDateISO(0)}.csv`);
+      showToast('Exported Inventory CSV');
+    }
+
+    function exportUdharCSV() {
+      const headers = ['Customer Name', 'Mobile', 'Pending Balance (INR)', 'Notes'];
+      const rows = appState.customers.map(c => [
+        `"${c.name}"`, `"${c.phone}"`, getCustomerBalance(c).toFixed(2), `"${c.note || ''}"`
+      ].join(','));
+      downloadCSV([headers.join(','), ...rows].join('\n'), `pharmadesk-udhar-${getRelativeDateISO(0)}.csv`);
+      showToast('Exported Udhar Khata CSV');
+    }
+
+    function downloadCSV(csvText, filename) {
+      const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = filename;
-      document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
 
-    function exportInventoryCSV() {
-      toggleDataMenu();
-      const headers = ['Brand Name', 'Generic Salt', 'Manufacturer', 'Rack', 'Batch', 'Expiry', 'Strips', 'Reorder Level', 'MRP', 'PTR', 'Supplier'];
-      const rows = appState.medicines.map(m => [
-        `"${m.brand}"`, `"${m.salt}"`, `"${m.mfg || ''}"`, `"${m.rack}"`, `"${m.batch}"`,
-        m.expiry, m.strips, m.reorder, m.mrp, m.ptr, `"${m.supplier || ''}"`
-      ].join(','));
-      downloadCSV(`pharmacy_stock_${getRelativeDateISO(0)}.csv`, [headers.join(','), ...rows].join('\n'));
-      showToast('Inventory CSV downloaded');
+    async function seedLargeCatalogSample() {
+      appState.medicines = getLargePharmacySampleMedicines();
+      await saveAppState();
+      renderActiveTab();
+      showToast(`Loaded ${appState.medicines.length} medicine batches for large-pharmacy testing!`);
     }
 
-    function exportUdharCSV() {
-      toggleDataMenu();
-      const headers = ['Customer Name', 'Phone', 'Pending Balance (INR)', 'Note', 'Total Transactions'];
-      const rows = appState.customers.map(c => [
-        `"${c.name}"`, `"${c.phone}"`, getCustomerBalance(c).toFixed(2), `"${c.note || ''}"`, c.transactions.length
-      ].join(','));
-      downloadCSV(`udhar_khata_${getRelativeDateISO(0)}.csv`, [headers.join(','), ...rows].join('\n'));
-      showToast('Udhar Khata CSV downloaded');
-    }
-
-    function copyTextToClipboard(text, successMessage) {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMessage);
-      } catch (err) {
-        showToast('Unable to copy text');
-      }
-      document.body.removeChild(textarea);
+    async function clearAllToBlankShop() {
+      appState.medicines = [];
+      appState.customers = [];
+      appState.invoices = [];
+      appState.billingCart = [];
+      await saveAppState();
+      renderActiveTab();
+      showToast('Cleared all sample data — ready for your real store inventory!');
     }
 
     function openResetConfirm() {
-      toggleDataMenu();
       const modal = document.getElementById('resetConfirmModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -2740,29 +3111,24 @@
       modal.classList.remove('flex');
     }
 
-    function confirmResetSampleData() {
+    async function confirmResetSampleData() {
       appState.medicines = getDefaultMedicines();
       appState.customers = getDefaultCustomers();
-      saveAppState();
+      appState.invoices = [];
+      appState.billingCart = [];
+      await saveAppState();
       closeResetConfirm();
       renderActiveTab();
       showToast('Demo sample data restored');
     }
 
-    // Close dropdown when clicking outside
-    document.addEventListener('click', (e) => {
-      const dropdown = document.getElementById('dataMenuDropdown');
-      const btn = document.getElementById('dataMenuBtn');
-      if (dropdown && btn && !dropdown.contains(e.target) && !btn.contains(e.target)) {
-        dropdown.classList.add('hidden');
-      }
-    });
-
-    // Initialize Application
+    /**
+     * App Bootstrapping
+     */
     document.addEventListener('DOMContentLoaded', async () => {
       await loadAppState();
-      await initFirebaseCloudSync();
-      switchTab('salt');
+      await tryAutoRestoreCloudSync();
+      renderActiveTab();
     });
   </script>
 </body>
